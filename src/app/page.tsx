@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { HeroVisual } from "@/components/hero-visual";
@@ -10,7 +10,6 @@ import { stagger } from "@/lib/utils";
 const contactLinks = [
   { label: "GitHub", handle: "jitishp04", href: profile.links.github },
   { label: "LinkedIn", handle: "jitish-rajankumar-padhya", href: profile.links.linkedin },
-  { label: "CV", handle: "PDF on GitHub", href: profile.links.cv },
 ];
 
 export default function Home() {
@@ -43,10 +42,9 @@ export default function Home() {
                 View selected work
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
-              <a href={profile.links.cv} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                Read my CV
-                <ArrowUpRight aria-hidden className="size-4" />
-                <span className="sr-only">(opens in a new tab)</span>
+              <a href="#contact" className="btn btn-ghost">
+                Get in touch
+                <ArrowDown aria-hidden className="size-4" />
               </a>
             </div>
             <p className="label rise mt-12 flex items-center gap-2" style={stagger(4)}>
@@ -158,7 +156,7 @@ export default function Home() {
       </section>
 
       {/* Contact */}
-      <section aria-labelledby="contact-title" className="border-t border-line">
+      <section id="contact" aria-labelledby="contact-title" className="border-t border-line">
         <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 md:py-28">
           <SectionLabel index="03" className="md:col-span-3">
             Contact

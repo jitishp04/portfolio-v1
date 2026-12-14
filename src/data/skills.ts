@@ -17,26 +17,50 @@ export const skillGroups = [
   {
     slug: "ai-data",
     title: "AI & data science",
-    description: "Building models and extracting insight from complex datasets.",
-    skills: ["PyTorch", "Scikit-learn", "Hugging Face", "BERT", "NumPy", "Pandas", "Matplotlib", "Plotly", "Streamlit"],
+    description: "Building models and LLM agents, and extracting insight from complex datasets.",
+    skills: [
+      "PyTorch",
+      "Scikit-learn",
+      "Hugging Face",
+      "BERT",
+      "MCP",
+      "Claude Code",
+      "NumPy",
+      "Pandas",
+      "Matplotlib",
+      "Plotly",
+      "Streamlit",
+    ],
   },
   {
     slug: "web-embedded",
     title: "Web, embedded & architecture",
     description: "Full-stack web development and embedded systems design.",
-    skills: ["React", "Vue.js", "Node.js", "Express.js", "Django", "FastAPI", "WebSocket", "MQTT", "OpenDLV", "Arduino"],
+    skills: [
+      "React",
+      "Next.js",
+      "Vue.js",
+      "Node.js",
+      "Express.js",
+      "Django",
+      "FastAPI",
+      "WebSocket",
+      "MQTT",
+      "OpenDLV",
+      "Arduino",
+    ],
   },
   {
     slug: "cloud-data",
     title: "Cloud, DevOps & databases",
     description: "Deploying and orchestrating production-grade infrastructure.",
-    skills: ["Docker", "Kubernetes", "GCP", "GitLab CI/CD", "Vercel", "PostgreSQL", "MongoDB", "SQLite"],
+    skills: ["Docker", "Kubernetes", "GCP", "GitLab CI/CD", "GitHub Actions", "Vercel", "PostgreSQL", "MongoDB", "SQLite"],
   },
   {
     slug: "tools",
     title: "Tools & practices",
     description: "Environments and ways of working for agile delivery.",
-    skills: ["Agile / Scrum", "Git", "Android Studio", "VS Code", "Figma", "Postman", "Office 365", "Google Workspace"],
+    skills: ["Agile / Scrum", "Git", "Vitest", "Android Studio", "VS Code", "Figma", "Postman", "Office 365", "Google Workspace"],
   },
 ] satisfies SkillGroup[];
 
@@ -56,6 +80,7 @@ const impliedBy: Record<string, string[]> = {
   JavaScript: ["Node.js", "Vue.js", "Express.js"],
   SQL: ["PostgreSQL", "SQLite"],
   CSS: ["Tailwind CSS"],
+  React: ["Next.js"],
 };
 
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]/g, "");

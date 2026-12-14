@@ -24,6 +24,20 @@ export type LinkCollection = {
 
 export const projects = [
   {
+    slug: "finterminal",
+    title: "FinTerminal",
+    summary: "A market terminal on free data, with an MCP server that lets Claude research it.",
+    description:
+      "A Bloomberg-style market terminal built only on free data sources: 24 functions from one command bar for US stocks and ETFs, world indices, FX, crypto, commodities, SEC fundamentals and filings, and US macro and rates. An MCP server gives Claude Code its data as read-only tools, and every weekday Claude writes a watchlist brief whose figures, dates and filing quotes are checked against their sources before it is saved. Answers, briefs and filing search are scored by evals with baselines a change must not fall below.",
+    image: "/finterminal.jpg",
+    imageAlt:
+      "FinTerminal's four panels: a thesis-check chart for NVIDIA, index valuations, Apple's financial statements and live crypto prices",
+    domain: "Financial Data & AI Agents",
+    tags: ["Next.js", "TypeScript", "MCP", "Claude Code", "Tailwind CSS", "TanStack Query", "Vitest", "GitHub Actions"],
+    repoUrl: "https://github.com/jitishp04/FinTerminal",
+    featured: true,
+  },
+  {
     slug: "cybersafe-ai",
     title: "CyberSafe AI",
     summary: "An AI-powered web application for identifying and flagging toxic content.",
@@ -47,7 +61,6 @@ export const projects = [
     domain: "Financial Data Science",
     tags: ["Python", "Streamlit", "Plotly", "Pandas", "NumPy", "Yahoo Finance API"],
     repoUrl: "https://github.com/jitishp04/Automated_TA_financial_portfolio_dashboard",
-    featured: true,
   },
   {
     slug: "dentigo",

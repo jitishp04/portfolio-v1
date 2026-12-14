@@ -19,7 +19,6 @@ export const profile = {
   links: {
     github: "https://github.com/jitishp04",
     linkedin: "https://www.linkedin.com/in/jitish-rajankumar-padhya",
-    cv: "https://github.com/jitishp04/CV/blob/main/CV%20-%20Google%20Docs.pdf",
   },
 } as const;
 

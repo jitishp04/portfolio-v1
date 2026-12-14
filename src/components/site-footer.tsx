@@ -4,7 +4,6 @@ import { profile } from "@/data/profile";
 const links = [
   { label: "GitHub", href: profile.links.github },
   { label: "LinkedIn", href: profile.links.linkedin },
-  { label: "CV", href: profile.links.cv },
 ];
 
 export function SiteFooter() {

@@ -6,7 +6,7 @@ Live: https://portfolio-v1-rho-drab-21.vercel.app
 
 ## Pages
 
-- **/**: introduction, about, three featured projects and contact links. The figure in the hero is a live WebGL scene (three.js), loaded after the page is interactive and only on wide screens.
+- **/**: introduction, about, three featured projects and contact links (GitHub and LinkedIn). The figure in the hero is a live WebGL scene (three.js), loaded after the page is interactive and only on wide screens.
 - **/projects**: every project as a short case study (summary, screenshot, stack, source), with a sticky index that follows your scroll, then research and coursework.
 - **/skills**: skills by area. Each skill with a number links to the projects that used it, and a side panel ranks the most used tools.
 
@@ -16,7 +16,7 @@ All content lives in typed data files, so most updates don't touch a component:
 
 | File | What it holds |
 |---|---|
-| `src/data/profile.ts` | name, intro, bio, facts, GitHub / LinkedIn / CV links, site URL |
+| `src/data/profile.ts` | name, intro, bio, facts, GitHub and LinkedIn links, site URL |
 | `src/data/projects.ts` | projects (`featured: true` puts one on the home page) and the archive links |
 | `src/data/skills.ts` | skill groups, spoken languages, and which tools imply which language |
 

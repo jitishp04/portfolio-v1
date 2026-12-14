@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 
 const nav = [
   { href: "/projects", label: "Work" },
   { href: "/skills", label: "Skills" },
+];
+
+const social = [
+  { href: profile.links.github, label: "GitHub", Icon: GitHubIcon },
+  { href: profile.links.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
 ];
 
 export function SiteHeader() {
@@ -45,16 +50,19 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          <a
-            href={profile.links.cv}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="label ml-1 inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-2 text-ink! transition-colors hover:bg-ink hover:text-surface!"
-          >
-            CV
-            <ArrowUpRight aria-hidden className="size-3.5" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
+          <span aria-hidden className="mx-1 h-4 w-px bg-line-strong" />
+          {social.map(({ href, label, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${label} (opens in a new tab)`}
+              className="grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              <Icon className="size-4" />
+            </a>
+          ))}
           <ThemeToggle />
         </nav>
       </div>
