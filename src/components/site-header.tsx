@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 
+// Experience is a home-page section; on phones the bar has no room for it, and it is one scroll away.
 const nav = [
+  { href: "/#experience", label: "Experience", className: "hidden sm:inline" },
   { href: "/projects", label: "Work" },
   { href: "/skills", label: "Skills" },
 ];
@@ -44,6 +46,7 @@ export function SiteHeader() {
                 className={cn(
                   "label rounded-full px-3 py-2 transition-colors hover:text-ink",
                   active && "text-ink underline decoration-1 underline-offset-[6px]",
+                  item.className,
                 )}
               >
                 {item.label}

@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { experience, formatMonth, type Role } from "./experience";
 import { profile } from "./profile";
 import { archive, projects, type Project } from "./projects";
 import { projectsUsing, skillGroups } from "./skills";
@@ -73,6 +74,45 @@ describe("projects", () => {
   });
 });
 
+describe("experience", () => {
+  const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+  it("has unique slugs and lists the newest role first", () => {
+    expect(experience.length).toBeGreaterThan(0);
+    expect(dupes(experience.map((r) => r.slug))).toEqual([]);
+    const starts = experience.map((r) => r.start);
+    expect(starts).toEqual([...starts].sort().reverse());
+  });
+
+  describe.each(experience as Role[])("$slug", (r) => {
+    it("has trimmed, non-blank text", () => {
+      for (const s of [r.company, r.title, r.arrangement, r.location, ...r.points]) expect(clean(s), s).toBe(true);
+      expect(r.points.length).toBeGreaterThan(0);
+    });
+
+    it("has real months, starting no later than it ends", () => {
+      expect(r.start).toMatch(MONTH);
+      expect(r.end).toMatch(MONTH);
+      expect(r.start <= r.end).toBe(true);
+    });
+
+    it("has short headline figures and a stack listed once", () => {
+      for (const m of r.metrics) {
+        expect(clean(m.value) && clean(m.label)).toBe(true);
+        expect(m.value.length).toBeLessThanOrEqual(5);
+      }
+      expect(dupes(r.metrics.map((m) => m.value))).toEqual([]);
+      expect(r.stack.every(clean)).toBe(true);
+      expect(dupes(r.stack.map(norm))).toEqual([]);
+    });
+  });
+
+  it("formats months as three-letter names", () => {
+    expect(formatMonth("2025-09")).toBe("Sep 2025");
+    expect(formatMonth("2027-01")).toBe("Jan 2027");
+  });
+});
+
 describe("archive and profile links", () => {
   it("are real, unique https URLs with labels", () => {
     const links = archive.flatMap((g) => g.links);
@@ -94,7 +134,11 @@ describe("skills", () => {
 
   it("spells each technology the same way in projects and skills", () => {
     const seen = new Map<string, Set<string>>();
-    for (const t of [...projects.flatMap((p) => p.tags), ...skillGroups.flatMap((g) => g.skills)]) {
+    for (const t of [
+      ...projects.flatMap((p) => p.tags),
+      ...skillGroups.flatMap((g) => g.skills),
+      ...experience.flatMap((r) => r.stack),
+    ]) {
       seen.set(norm(t), (seen.get(norm(t)) ?? new Set()).add(t));
     }
     expect([...seen.values()].filter((s) => s.size > 1).map((s) => [...s])).toEqual([]);
