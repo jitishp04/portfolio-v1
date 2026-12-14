@@ -17,7 +17,7 @@ All content lives in typed data files, so most updates don't touch a component:
 | File | What it holds |
 |---|---|
 | `src/data/profile.ts` | name, intro, bio, facts, GitHub and LinkedIn links, site URL |
-| `src/data/projects.ts` | projects (`featured: true` puts one on the home page) and the archive links |
+| `src/data/projects.ts` | projects (`featured: true` puts one on the home page, `liveUrl` adds a link to a running version) and the archive links |
 | `src/data/skills.ts` | skill groups, spoken languages, and which tools imply which language |
 
 Project images go in `public/`. `npm test` checks that every image exists (with exact casing), every link is a real https URL on the right GitHub account, and tags are spelled the same way everywhere.

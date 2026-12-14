@@ -7,7 +7,7 @@ import { projectsUsing, skillGroups, spokenLanguages } from "@/data/skills";
 export const metadata: Metadata = {
   title: "Skills",
   description:
-    "Programming languages, AI and data science, web and embedded development, cloud and DevOps, each linked to the projects that use it.",
+    "Programming languages, AI, ML and data, web and embedded development, cloud and DevOps, each linked to the projects that use it.",
 };
 
 export default function SkillsPage() {

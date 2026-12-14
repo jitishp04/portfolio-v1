@@ -12,6 +12,8 @@ export type Project = {
   domain: string;
   tags: string[];
   repoUrl: string;
+  /** A running version visitors can open, when there is one. */
+  liveUrl?: string;
   featured?: boolean;
 };
 
@@ -42,13 +44,26 @@ export const projects = [
     title: "CyberSafe AI",
     summary: "An AI-powered web application for identifying and flagging toxic content.",
     description:
-      "A web application built to counter the rise in cyber crime linked to social media by identifying and flagging toxic text. Users upload messages, tweets or other text, and a fine-tuned BERT model scores it for toxicity.",
+      "A web application built to counter the rise in cyber crime linked to social media by identifying and flagging toxic text. Users upload messages, tweets or other text, a fine-tuned BERT model scores it across six toxicity labels, and LIME highlights the words behind each score. The model is retrained through a versioned ML pipeline, and the app ships as a container to Kubernetes on Google Cloud through a GitLab CI/CD pipeline.",
     image: "/cyberSafeAi.png",
     imageAlt: "Screenshot of the CyberSafe AI web app",
     domain: "AI & ML Systems",
-    tags: ["Django", "BERT", "Docker", "Kubernetes", "GCP", "SQLite", "GitLab CI/CD"],
+    tags: ["Django", "PyTorch", "Hugging Face", "BERT", "Docker", "Kubernetes", "GCP", "SQLite", "GitLab CI/CD"],
     repoUrl: "https://github.com/jitishp04/CyberSafeAI",
     featured: true,
+  },
+  {
+    slug: "voice-transcriber",
+    title: "AI Voice Transcriber",
+    summary: "A LiveKit voice agent that transcribes speech in real time and streams it to any client.",
+    description:
+      "A real-time transcription service for live calls. A LiveKit voice agent joins the room, transcribes each participant's speech with OpenAI's Realtime API and Whisper, and queues the text for a FastAPI WebSocket hub that broadcasts every transcript to connected clients, such as a dashboard or a logging service. It runs against a local LiveKit server, with a Pytest check for the OpenAI connection.",
+    image: "/voice-agent.png",
+    imageAlt:
+      "LiveKit Agents Playground with the agent connected and the speaker's words transcribed live in the chat panel",
+    domain: "AI Agents & Real-Time Audio",
+    tags: ["Python", "LiveKit", "OpenAI API", "FastAPI", "WebSocket", "Pytest"],
+    repoUrl: "https://github.com/jitishp04/AI-voiceAgentForLiveKit",
   },
   {
     slug: "financial-data-pipeline",
@@ -61,30 +76,56 @@ export const projects = [
     domain: "Financial Data Science",
     tags: ["Python", "Streamlit", "Plotly", "Pandas", "NumPy", "Yahoo Finance API"],
     repoUrl: "https://github.com/jitishp04/Automated_TA_financial_portfolio_dashboard",
+    liveUrl: "https://automatedtafinancialportfoliodashboard-zzadtdundd2kn3nf3nntnq.streamlit.app/",
   },
   {
     slug: "dentigo",
     title: "Dentigo",
     summary: "A distributed system that streamlines booking at dental clinics.",
     description:
-      "A microservice-based digital health system with a web interface where patients search for available appointments, see them on an interactive map, and book or cancel appointments. Services communicate over MQTT.",
+      "A microservice-based digital health system with a web interface where patients search for available appointments, see them on an interactive map, and book or cancel appointments. Services communicate over MQTT, with every message encrypted using RSA-OAEP and AES-256-CTR. Built the patient web interface (Vue 3, deployed to Vercel from GitLab CI/CD) and the clinic service (TypeScript, PostgreSQL).",
     image: "/dentigo1.png",
     imageAlt: "Screenshot of the Dentigo patient web interface",
     domain: "Distributed Systems",
-    tags: ["MQTT", "Node.js", "Docker", "PostgreSQL", "GitLab CI/CD", "Vue.js", "Tailwind CSS"],
+    tags: ["TypeScript", "Vue.js", "MQTT", "Node.js", "PostgreSQL", "Docker", "GitLab CI/CD", "Vercel", "Tailwind CSS"],
     repoUrl: "https://github.com/jitishp04/DENTIGO",
     featured: true,
+  },
+  {
+    slug: "offline-boarding-system",
+    title: "Offline Boarding System",
+    summary: "A local-first boarding pass scanner for gate agents that keeps working when the network drops.",
+    description:
+      "A local-first web app for airline gate agents. Agents scan boarding passes with the device camera and see boarded and not-boarded passengers side by side, and a FastAPI service rejects a second scan of the same pass with a 409 and a full-screen alert. Passenger data lives in a Couchbase Edge Server at the gate and reconciles with the central Couchbase Server through Sync Gateway once connectivity returns. The containerised stack runs locally on Polytope and was built phase by phase with Claude Code from a written spec.",
+    image: "/offline-boarding.png",
+    imageAlt:
+      "Architecture diagram: the React app and FastAPI scan service at the gate, and a Couchbase Edge Server syncing through Sync Gateway to the central Couchbase Server",
+    domain: "Local-First & Edge Systems",
+    tags: ["React", "TypeScript", "FastAPI", "Couchbase", "Docker", "Tailwind CSS", "Claude Code"],
+    repoUrl: "https://github.com/jitishp04/Offline_Boarding_System",
+  },
+  {
+    slug: "portfolio",
+    title: "Portfolio Website",
+    summary: "This site: a fast, accessible Next.js portfolio with a live WebGL hero, deployed on Vercel.",
+    description:
+      "The site you are reading, rebuilt to be fast and easy to scan. Every page is statically generated with Next.js, styled with Tailwind CSS in a dark-first monochrome theme, and the home page opens on a three.js scene that loads only on larger screens and pauses off screen or when reduced motion is requested. Content lives in typed data files checked by Vitest, every pull request runs lint, type checks, tests and a production build in GitHub Actions, and merges to main deploy automatically on Vercel behind strict security headers.",
+    image: "/portfolio.png",
+    imageAlt: "The portfolio's dark home page, with the headline Hi! I am Jitish beside a 3D wireframe shape",
+    domain: "Web & Frontend",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Three.js", "Vitest", "GitHub Actions", "Vercel", "Claude Code"],
+    repoUrl: "https://github.com/jitishp04/portfolio-v1",
   },
   {
     slug: "steering-wheel-algorithm",
     title: "Steering Wheel Algorithm",
     summary: "Real-time steering for a miniature car from camera and sensor data.",
     description:
-      "A real-time algorithm in C++ that adjusts a miniature car's steering from cone detection in camera images, sensor data and angular velocity, using OpenDLV for data extraction and processing.",
+      "A real-time algorithm in C++ that adjusts a miniature car's steering from cone detection in camera images with OpenCV, sensor data and angular velocity, using OpenDLV for data extraction and processing. It is built and tested in Docker by a GitLab CI/CD pipeline.",
     image: "/car.png",
     imageAlt: "Screenshot of the miniature car's camera feed and data processing",
     domain: "Cyber-Physical Systems",
-    tags: ["C++", "OpenDLV", "CMake", "Docker"],
+    tags: ["C++", "OpenCV", "OpenDLV", "CMake", "Docker", "GitLab CI/CD"],
     repoUrl: "https://github.com/jitishp04/steering-wheel-algorithm",
   },
   {
@@ -151,7 +192,11 @@ export const archive = [
     title: "Labs & coursework",
     description: "Coding labs and assignments.",
     links: [
-      { label: "Software engineering for AI systems", url: "https://github.com/jitishp04/Software-Engineering-for-AI-Systems" },
+      {
+        label: "Machine learning labs: regression to CNNs",
+        url: "https://github.com/jitishp04/Software-Engineering-for-AI-Systems",
+      },
+      { label: "Statistics in R: regression & hypothesis tests", url: "https://github.com/jitishp04/R-Statisitics-Assignments" },
       { label: "Embedded systems: Arduino & C", url: "https://github.com/jitishp04/Embedded-Systems-Arduino-C-" },
       { label: "Software architecture", url: "https://github.com/jitishp04/Software-Architecture-Assignment" },
     ],
