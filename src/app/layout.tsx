@@ -41,10 +41,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f4f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
-  ],
+  themeColor: "#0b0b0b",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -53,8 +51,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // Dark by default; the head script removes the class for visitors who chose light.
     // data-scroll-behavior lets Next turn smooth scrolling off during route changes.
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en" className="dark" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

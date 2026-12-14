@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { THEME_STORAGE_KEY } from "./theme-script";
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from "./theme-script";
 
 export type Theme = "light" | "dark";
 
@@ -15,7 +15,7 @@ function subscribe(listener: () => void) {
 const getSnapshot = (): Theme =>
   document.documentElement.classList.contains("dark") ? "dark" : "light";
 
-const getServerSnapshot = (): Theme => "light";
+const getServerSnapshot = (): Theme => DEFAULT_THEME;
 
 export function setTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
