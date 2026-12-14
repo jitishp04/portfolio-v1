@@ -2,13 +2,13 @@ export const profile = {
   name: "Jitish Rajankumar Padhya",
   shortName: "Jitish Padhya",
   firstName: "Jitish",
-  role: "Data Science & Software Engineering",
+  role: "Software Engineer · AI, ML & Data",
   location: "Stockholm & Gothenburg, Sweden",
   intro:
-    "Data Science student and Software Engineering graduate building intelligent systems, from LLM tooling at Ericsson to real-time data pipelines.",
+    "Software engineer building AI, machine learning and data systems end to end, from LLM tooling at Ericsson to real-time data pipelines and full-stack products.",
   bio: [
-    "Data Science student and Software Engineering graduate combining strong mathematical foundations with practical experience in generative and agentic AI and ML pipelines.",
-    "Passionate about financial markets and applying engineering solutions to complex data problems. Proven track record of driving innovation in agile environments, including developing proprietary LLM tools at Ericsson.",
+    "Software Engineering graduate and Data Science master's student, combining strong mathematical foundations with hands-on experience across software engineering, generative and agentic AI, machine learning and data engineering.",
+    "Comfortable along the whole path from idea to production: modelling and experimentation, backend services, data pipelines and the interfaces people use. Developed proprietary LLM tools at Ericsson in an agile team, and passionate about applying engineering to complex data problems, especially in financial markets.",
   ],
   facts: [
     { value: "MSc", label: "Data Science, Statistics & Decision Analysis" },

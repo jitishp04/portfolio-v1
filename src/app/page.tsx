@@ -106,7 +106,7 @@ export default function Home() {
             </SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-6 md:col-span-9">
               <h2 id="work-title" className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
-                AI, data and distributed systems, built end to end.
+                Software, AI and data systems, built end to end.
               </h2>
               <Link href="/projects" className="btn btn-ghost">
                 All projects
@@ -163,7 +163,7 @@ export default function Home() {
           </SectionLabel>
           <div className="md:col-span-9">
             <h2 id="contact-title" className="reveal max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">
-              Hiring for data science or software engineering? Let&apos;s talk.
+              Hiring for software, AI, ML or data roles? Let&apos;s talk.
             </h2>
             <ul className="mt-12 border-t border-line">
               {contactLinks.map((link) => (

@@ -1,6 +1,6 @@
 # Jitish Rajankumar Padhya: portfolio
 
-Personal portfolio for Data Science & Software Engineering roles: projects, skills and how to get in touch.
+Personal portfolio for software engineering, AI, ML and data roles: projects, skills and how to get in touch.
 
 Live: https://portfolio-v1-rho-drab-21.vercel.app
 
