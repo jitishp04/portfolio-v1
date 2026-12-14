@@ -1,0 +1,124 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { profile } from "./profile";
+import { archive, projects, type Project } from "./projects";
+import { projectsUsing, skillGroups } from "./skills";
+
+// Exact-case file list: Windows ignores case, Vercel's Linux build does not.
+const publicFiles = new Set(
+  readdirSync(path.join(process.cwd(), "public"), { recursive: true, encoding: "utf8" }).map(
+    (f) => "/" + f.replaceAll("\\", "/"),
+  ),
+);
+const GITHUB_OWNER = "jitishp04";
+const PLACEHOLDER = /placeholder|example\.(com|org)|lorem|todo|xxx|changeme/i;
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]/g, "");
+const dupes = <T>(xs: T[]) => xs.filter((x, i) => xs.indexOf(x) !== i);
+const clean = (s: string) => s.trim() !== "" && s === s.trim();
+
+function expectRealHttpsUrl(raw: string) {
+  expect(URL.canParse(raw), `"${raw}" parses`).toBe(true);
+  expect(new URL(raw).protocol, raw).toBe("https:");
+  expect(raw, "placeholder URL").not.toMatch(PLACEHOLDER);
+}
+
+describe("projects", () => {
+  it("has unique slugs and titles", () => {
+    expect(projects.length).toBeGreaterThan(0);
+    expect(dupes(projects.map((p) => p.slug))).toEqual([]);
+    expect(dupes(projects.map((p) => norm(p.title)))).toEqual([]);
+  });
+
+  it("features three projects on the home page", () => {
+    expect(projects.filter((p) => p.featured)).toHaveLength(3);
+  });
+
+  describe.each(projects as Project[])("$slug", (p) => {
+    it("has a kebab-case slug and trimmed, non-blank text", () => {
+      expect(p.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      for (const s of [p.title, p.summary, p.description, p.domain, p.imageAlt]) expect(clean(s), s).toBe(true);
+    });
+
+    it("has a summary that adds information and fits a card", () => {
+      expect(norm(p.summary)).not.toBe(norm(p.title));
+      expect(p.summary.length).toBeLessThanOrEqual(110);
+    });
+
+    it("uses an image that exists in public/ with exact casing", () => {
+      expect(p.image).toMatch(/^\/[^?#]+\.(png|jpe?g|webp|avif)$/i);
+      expect(publicFiles.has(p.image), `${p.image} missing`).toBe(true);
+    });
+
+    it("lists each tag once", () => {
+      expect(p.tags.every(clean)).toBe(true);
+      expect(dupes(p.tags.map(norm))).toEqual([]);
+    });
+
+    it("links to a repo root on the owner's GitHub", () => {
+      expectRealHttpsUrl(p.repoUrl);
+      const { hostname, pathname } = new URL(p.repoUrl);
+      const [owner, repo, ...rest] = pathname.split("/").filter(Boolean);
+      expect(hostname).toBe("github.com");
+      expect(owner).toBe(GITHUB_OWNER);
+      expect(repo).toMatch(/^[\w.-]+$/);
+      expect(rest).toEqual([]);
+    });
+  });
+});
+
+describe("archive and profile links", () => {
+  it("are real, unique https URLs with labels", () => {
+    const links = archive.flatMap((g) => g.links);
+    links.forEach((l) => {
+      expect(clean(l.label)).toBe(true);
+      expectRealHttpsUrl(l.url);
+    });
+    expect(dupes(links.map((l) => l.url))).toEqual([]);
+    Object.values(profile.links).forEach(expectRealHttpsUrl);
+  });
+});
+
+describe("skills", () => {
+  it("has unique groups and no skill listed twice", () => {
+    expect(dupes(skillGroups.map((g) => g.slug))).toEqual([]);
+    expect(dupes(skillGroups.map((g) => norm(g.title)))).toEqual([]);
+    expect(dupes(skillGroups.flatMap((g) => g.skills.map(norm)))).toEqual([]);
+  });
+
+  it("spells each technology the same way in projects and skills", () => {
+    const seen = new Map<string, Set<string>>();
+    for (const t of [...projects.flatMap((p) => p.tags), ...skillGroups.flatMap((g) => g.skills)]) {
+      seen.set(norm(t), (seen.get(norm(t)) ?? new Set()).add(t));
+    }
+    expect([...seen.values()].filter((s) => s.size > 1).map((s) => [...s])).toEqual([]);
+  });
+});
+
+describe("projectsUsing", () => {
+  const fixture = (slug: string, tags: string[]) => ({ slug, tags }) as Project;
+  const list = [
+    fixture("web", ["ExpressJS", "Vue.js"]),
+    fixture("ml", ["Django", "BERT"]),
+    fixture("cpp", ["C++", "CMake"]),
+  ];
+  const slugs = (skill: string) => projectsUsing(skill, list).map((p) => p.slug);
+
+  it("ignores case and punctuation", () => {
+    expect(slugs("Express.js")).toEqual(["web"]);
+  });
+
+  it("counts a framework as use of its language", () => {
+    expect(slugs("Python")).toEqual(["ml"]);
+    expect(slugs("JavaScript")).toEqual(["web"]);
+  });
+
+  it("does not match on prefixes", () => {
+    expect(slugs("Java")).toEqual([]);
+    expect(slugs("C")).toEqual([]);
+  });
+
+  it("returns nothing for an unknown skill", () => {
+    expect(slugs("COBOL")).toEqual([]);
+  });
+});

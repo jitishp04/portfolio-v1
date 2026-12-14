@@ -1,76 +1,65 @@
-"use client";
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
+import { SkillsExplorer, type SkillUsage } from "@/components/skills-explorer";
+import { projects } from "@/data/projects";
+import { projectsUsing, skillGroups, spokenLanguages } from "@/data/skills";
 
-import { useEffect } from "react";
-import SkillsCardGallery from "@/components/ui/skills-card-gallery";
-import Lenis from "lenis";
-
-const skillsData = [
-    {
-        title: "Programming Languages",
-        description:
-            "Versatile across systems, scripting, and web development languages.",
-        category: "Languages",
-        tags: ["Python", "R", "Java", "JavaScript", "TypeScript", "C++", "SQL", "NoSQL", "HTML", "CSS"],
-    },
-    {
-        title: "AI & Data Science",
-        description:
-            "Building intelligent models and extracting insights from complex datasets.",
-        category: "AI / ML",
-        tags: ["PyTorch", "Scikit-learn", "NumPy", "Pandas", "Matplotlib", "Plotly", "Hugging Face"],
-    },
-    {
-        title: "Web, Embedded & Architecture",
-        description:
-            "Full-stack web development and embedded systems design.",
-        category: "Full-Stack",
-        tags: ["React", "Vue.js", "Node.js", "Django", "FastAPI", "Streamlit", "WebSocket", "OpenDLV", "Arduino"],
-    },
-    {
-        title: "Cloud, DevOps & Databases",
-        description:
-            "Deploying and orchestrating production-grade infrastructure.",
-        category: "DevOps",
-        tags: ["Docker", "Kubernetes", "GCP", "GitLab CI/CD", "Vercel", "PostgreSQL", "MongoDB", "SQLite"],
-    },
-    {
-        title: "Frameworks & Tools",
-        description:
-            "Development environments and productivity tooling for agile delivery.",
-        category: "Tooling",
-        tags: ["Android Studio", "VS Code", "Agile/Scrum", "Office 365", "Google Suite"],
-    },
-    {
-        title: "Languages",
-        description:
-            "Multilingual communication for global collaboration.",
-        category: "Communication",
-        tags: ["English (Fluent)", "Hindi (Fluent)", "Swedish (Intermediate)"],
-    },
-];
+export const metadata: Metadata = {
+  title: "Skills",
+  description:
+    "Programming languages, AI and data science, web and embedded development, cloud and DevOps, each linked to the projects that use it.",
+};
 
 export default function SkillsPage() {
-    useEffect(() => {
-        const lenis = new Lenis({
-            duration: 1.2,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-        });
+  // Computed at build time: the client component only gets the results.
+  const usage: SkillUsage = {};
+  for (const skill of skillGroups.flatMap((g) => g.skills)) {
+    usage[skill] = projectsUsing(skill).map(({ slug, title }) => ({ slug, title }));
+  }
 
-        function raf(time: number) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
+  const tagCounts = new Map<string, number>();
+  for (const tag of projects.flatMap((p) => p.tags)) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  const topTags = [...tagCounts]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+    .slice(0, 8);
 
-        requestAnimationFrame(raf);
-        return () => lenis.destroy();
-    }, []);
+  const skillCount = skillGroups.reduce((n, g) => n + g.skills.length, 0);
 
-    return (
-        <div className="min-h-screen selection:bg-[var(--portfolio-selection-bg)] selection:text-[var(--portfolio-selection-text)]" style={{ backgroundColor: 'var(--portfolio-surface)' }}>
-            <main className="relative w-full overflow-x-hidden">
-                <SkillsCardGallery cards={skillsData} />
-            </main>
-        </div>
-    );
+  return (
+    <>
+      <PageHeader eyebrow="Toolkit" title="Skills">
+        <p>
+          {skillCount} skills across {skillGroups.length} areas. Every skill with a number was used in a project: pick
+          one to see where.
+        </p>
+      </PageHeader>
+
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <SkillsExplorer
+          groups={skillGroups}
+          usage={usage}
+          projects={projects.map(({ slug, title }) => ({ slug, title }))}
+          topTags={topTags}
+        />
+
+        <section aria-labelledby="spoken-title" className="grid gap-6 py-12 md:grid-cols-12">
+          <div className="md:col-span-3">
+            <p className="label">Also</p>
+            <h2 id="spoken-title" className="mt-3 text-xl font-semibold tracking-tight">
+              Spoken languages
+            </h2>
+          </div>
+          <ul className="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line md:col-span-9 lg:col-span-6">
+            {spokenLanguages.map((lang) => (
+              <li key={lang.name} className="bg-surface p-4">
+                <p className="font-semibold tracking-tight">{lang.name}</p>
+                <p className="label mt-1">{lang.level}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
+  );
 }
