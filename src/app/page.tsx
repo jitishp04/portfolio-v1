@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { ExperienceSection } from "@/components/experience-section";
 import { HeroVisual } from "@/components/hero-visual";
 import { SectionLabel } from "@/components/section-label";
 import { stagger } from "@/lib/utils";
@@ -97,11 +98,13 @@ export default function Home() {
         </div>
       </section>
 
+      <ExperienceSection index="02" />
+
       {/* Selected work */}
       <section aria-labelledby="work-title" className="border-t border-line">
         <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-28">
           <div className="grid gap-6 md:grid-cols-12 md:items-end">
-            <SectionLabel index="02" className="md:col-span-3">
+            <SectionLabel index="03" className="md:col-span-3">
               Selected work
             </SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-6 md:col-span-9">
@@ -158,7 +161,7 @@ export default function Home() {
       {/* Contact */}
       <section id="contact" aria-labelledby="contact-title" className="border-t border-line">
         <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 md:py-28">
-          <SectionLabel index="03" className="md:col-span-3">
+          <SectionLabel index="04" className="md:col-span-3">
             Contact
           </SectionLabel>
           <div className="md:col-span-9">

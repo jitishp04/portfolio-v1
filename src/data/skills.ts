@@ -12,7 +12,7 @@ export const skillGroups = [
     slug: "languages",
     title: "Programming languages",
     description: "Systems, scripting and web languages.",
-    skills: ["Python", "R", "Java", "JavaScript", "TypeScript", "C++", "C", "SQL", "HTML", "CSS"],
+    skills: ["Python", "R", "Java", "JavaScript", "TypeScript", "Go", "C++", "C", "SQL", "HTML", "CSS"],
   },
   {
     slug: "ai-data",
@@ -71,6 +71,7 @@ export const skillGroups = [
     skills: [
       "Agile / Scrum",
       "Git",
+      "Jira",
       "Vitest",
       "Pytest",
       "Jest",
