@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jitish Rajankumar Padhya: portfolio
 
-## Getting Started
+Personal portfolio for Data Science & Software Engineering roles: projects, skills and how to get in touch.
 
-First, run the development server:
+Live: https://portfolio-v1-rho-drab-21.vercel.app
+
+## Pages
+
+- **/**: introduction, about, three featured projects and contact links (GitHub and LinkedIn). The figure in the hero is a live WebGL scene (three.js), loaded after the page is interactive and only on wide screens.
+- **/projects**: every project as a short case study (summary, screenshot, stack, source), with a sticky index that follows your scroll, then research and coursework.
+- **/skills**: skills by area. Each skill with a number links to the projects that used it, and a side panel ranks the most used tools.
+
+## Editing content
+
+All content lives in typed data files, so most updates don't touch a component:
+
+| File | What it holds |
+|---|---|
+| `src/data/profile.ts` | name, intro, bio, facts, GitHub and LinkedIn links, site URL |
+| `src/data/projects.ts` | projects (`featured: true` puts one on the home page) and the archive links |
+| `src/data/skills.ts` | skill groups, spoken languages, and which tools imply which language |
+
+Project images go in `public/`. `npm test` checks that every image exists (with exact casing), every link is a real https URL on the right GitHub account, and tags are spelled the same way everywhere.
+
+## Development
+
+Requires Node 22.12 or newer (see `.nvmrc`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # data integrity tests (Vitest)
+npm run lint
+npm run typecheck
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and a production build on every pull request and push to `main`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router, all pages static), React 19, Tailwind CSS 4, three.js with React Three Fiber, lucide icons, Geist fonts. Security headers, including a Content Security Policy, are set in `next.config.ts`.

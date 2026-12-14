@@ -1,146 +1,139 @@
-"use client";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import { archive, projects, type Project } from "@/data/projects";
+import { PageHeader } from "@/components/page-header";
+import { ProjectIndexNav } from "@/components/project-index-nav";
+import { cn } from "@/lib/utils";
 
-import { useEffect } from "react";
-import FloatingCardGallery from "@/components/ui/floating-card-gallery";
-import Lenis from "lenis";
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Projects in AI and machine learning, financial data science, distributed systems, embedded software and full-stack web development.",
+};
 
-const cardData = [
-    {
-        title: "CyberSafe AI",
-        description:
-            "An AI-powered web application for identifying and flagging toxic content.",
-        fullDescription:
-            "CyberSafeAI is a web application designed to combat the rising cyber crime linked to social media use by identifying and flagging toxic text. Users can upload messages, tweets, or other text for toxicity analysis.",
-        image: "/cyberSafeAi.png",
-        category: "AI and ML Systems Development",
-        tags: ["Django", "BERT LLM", "Docker", "Kubernetes", "GCP", "SQLite", "Gitlab CI/CD"],
-        githubUrl: "https://github.com/jitishp04/CyberSafeAI",
-    },
-    {
-        title: "Steering Wheel Algorithm",
-        description:
-            "Cyber-physical system with OpenDLV for data extraction and processing.",
-        fullDescription:
-            "Engineering a real-time algorithm for adjusting car steering based on image recognition, sensor data, and angular velocity, integrating OpenDLV for data extraction and processing.",
-        image: "/car.png",
-        category: "Miniature car data extraction",
-        tags: [
-            "CMake",
-            "Docker",
-            "OpenDLV",
-        ],
-        githubUrl: "https://github.com/jitishp04/steering-wheel-algorithm",
-    },
-    {
-        title: "Financial Data Pipeline",
-        description:
-            "Real-time technical analysis dashboard for financial market data.",
-        fullDescription:
-            "Financial data pipeline processing technical indicators for 10-15 tickers in under 600ms. Deployed an interactive dashboard using Streamlit and Plotly to provide indicators like RSI, SMA, and Cross detection for US equities.",
-        image: "/finance.jpg",
-        category: "Financial Data Science",
-        tags: [
-            "Streamlit",
-            "Plotly",
-            "Pandas",
-            "Yahoo Finance API",
-            "NumPy",
-        ],
-        githubUrl: "https://github.com/jitishp04/Automated_TA_financial_portfolio_dashboard",
-    },
-    {
-        title: "Dentigo",
-        description:
-            "A digital health application streamlining dental clinic workflows.",
-        fullDescription:
-            "The system provides a web-based GUI that allows users to search for available appointments, view them on an interactive map, and book or cancel appointments.",
-        image: "/dentigo1.png",
-        category: "Microservices-Distributed Systems Development",
-        tags: ["MQTT", "Node.js", "Docker", "PostgreSQL", "Gitlab CI/CD", "Vue.js", "Tailwind CSS"],
-        githubUrl: "https://github.com/jitishp04/DENTIGO",
-    },
-    {
-        title: "Travel Buddy",
-        description:
-            "A smart travel companion app for planning and discovering destinations.",
-        fullDescription:
-            "A full-stack travel web-app, which allows you to search places to visit in the area using Google Maps API, create journals, and checklists.",
-        image: "/travel-buddy.png",
-        category: "Web development",
-        tags: ["ExpressJS", "Node.js", "MongoDB", "Google Maps API", "Postman", "Vue.js"],
-        githubUrl: "https://github.com/jitishp04/Travel-Buddy",
-    },
-    {
-        title: "Wio Terminal IoT",
-        description:
-            "IoT project using the Wio Terminal for sensor data collection and display connected with an android app.",
-        fullDescription:
-            "HOME4U is a smart home system that provides users with the experience of monitoring home security from a distance and enjoying smart control of their home through devices.",
-        image: "/WioTerminalSetupImage.jpg",
-        category: "Arduino and Android",
-        tags: ["Figma", "Android Studio", "MQTT", "Arduino", "Node.js", "Docker", "Gradle", "SQLite"],
-        githubUrl: "https://github.com/placeholder/wio-terminal-iot",
-    },
+const repoName = (url: string) => url.replace("https://github.com/", "");
 
-    {
-        title: "Snake Game",
-        description:
-            "A classic snake game reimagined with modern graphics and gameplay.",
-        fullDescription:
-            "Snake game with a GUI, music, leaderboard features, made for proffesionals to beginners to be able to toggle speed of the snake.",
-        image: "/snake1.png",
-        category: "Java and JavaFx project",
-        tags: ["JavaFx", "Maven"],
-        githubUrl: "https://github.com/placeholder/snake-game",
-    },
-    {
-        title: "Reports and Research Papers",
-        description:
-            "Reports and research papers",
-        image: "/reports.png",
-        category: "Reports and Research Papers",
-        linkButtons: [
-            { label: "bachelor thesis", url: "https://github.com/jitishp04/Research-Papers/blob/main/Final%20Thesis(merged).docx%20(1).pdf" },
-            { label: "Change Management Report", url: "https://github.com/jitishp04/Research-Papers/blob/main/ChangeManagement.pdf" },
-            { label: "Software Development Methodologies", url: "https://github.com/jitishp04/Research-Papers/blob/main/SoftwareDevelopmentMethodologies.pdf" },
-        ],
-    },
-    {
-        title: "Other Coding Works",
-        description:
-            "Coding labs and other coding works",
-        image: "/random.png",
-        category: "Other Coding Works",
-        linkButtons: [
-            { label: "AI-systems Labs", url: "https://github.com/jitishp04/Software-Engineering-for-AI-Systems" },
-            { label: "Arduino and C labs", url: "https://github.com/jitishp04/Embedded-Systems-Arduino-C-" },
-            { label: "Software Architecture Labs", url: "https://github.com/jitishp04/Software-Architecture-Assignment" },
-        ],
-    },
-];
+function ProjectArticle({ project, index, total }: { project: Project; index: number; total: number }) {
+  const titleId = `${project.slug}-title`;
+  return (
+    <article id={project.slug} aria-labelledby={titleId} className="border-b border-line py-16 md:py-20">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="label">
+          <span className="text-ink">{String(index + 1).padStart(2, "0")}</span> / {String(total).padStart(2, "0")}
+        </p>
+        <p className="label text-right">{project.domain}</p>
+      </div>
+
+      <h2 id={titleId} className="mt-5 text-4xl font-semibold tracking-tight md:text-5xl">
+        {project.title}
+      </h2>
+      <p className="mt-4 max-w-2xl text-lg text-ink-2">{project.summary}</p>
+
+      <div className="reveal relative mt-10 aspect-[16/9] overflow-hidden rounded-md border border-line bg-surface-2">
+        <Image
+          src={project.image}
+          alt={project.imageAlt}
+          fill
+          sizes="(min-width: 1280px) 900px, (min-width: 1024px) 70vw, 100vw"
+          preload={index === 0}
+          className={cn(project.imageFit === "contain" ? "object-contain p-4" : "object-cover object-top")}
+        />
+      </div>
+
+      <div className="mt-10 grid gap-10 md:grid-cols-12">
+        <p className="leading-relaxed text-ink-2 md:col-span-7 md:text-lg">{project.description}</p>
+        <dl className="space-y-8 md:col-span-5">
+          <div>
+            <dt className="label">Stack</dt>
+            <dd className="mt-3">
+              <ul className="flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <li key={tag} className="chip">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt className="label">Source</dt>
+            <dd className="mt-3">
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group font-mono text-sm [overflow-wrap:anywhere] underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                {repoName(project.repoUrl)}
+                <ArrowUpRight
+                  aria-hidden
+                  className="ml-1 inline size-4 align-text-bottom text-ink-3 transition-colors group-hover:text-ink"
+                />
+                <span className="sr-only">(GitHub, opens in a new tab)</span>
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+  );
+}
 
 export default function ProjectsPage() {
-    useEffect(() => {
-        const lenis = new Lenis({
-            duration: 1.2,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-        });
+  const entries = projects.map(({ slug, title }) => ({ slug, title }));
 
-        function raf(time: number) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
+  return (
+    <>
+      <PageHeader eyebrow="Work" title="Projects">
+        <p>
+          {projects.length} projects across AI and machine learning, financial data, distributed systems and embedded
+          software, plus research and coursework at the end.
+        </p>
+      </PageHeader>
 
-        requestAnimationFrame(raf);
-        return () => lenis.destroy();
-    }, []);
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-12">
+        <aside className="hidden py-20 lg:col-span-3 lg:block">
+          <ProjectIndexNav entries={entries} />
+        </aside>
 
-    return (
-        <div className="min-h-screen selection:bg-[var(--portfolio-selection-bg)] selection:text-[var(--portfolio-selection-text)]" style={{ backgroundColor: 'var(--portfolio-surface)' }}>
-            <main className="relative w-full overflow-x-hidden">
-                <FloatingCardGallery cards={cardData} maxCards={9} />
-            </main>
+        <div className="lg:col-span-9">
+          {projects.map((project, i) => (
+            <ProjectArticle key={project.slug} project={project} index={i} total={projects.length} />
+          ))}
+
+          <section id="archive" aria-labelledby="archive-title" className="py-16 md:py-20">
+            <p className="label">Archive</p>
+            <h2 id="archive-title" className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">
+              Research & coursework
+            </h2>
+            <div className="mt-10 grid gap-10 md:grid-cols-2">
+              {archive.map((group) => (
+                <div key={group.slug}>
+                  <h3 className="font-semibold">{group.title}</h3>
+                  <p className="mt-1 text-sm text-ink-3">{group.description}</p>
+                  <ul className="mt-5 border-t border-line">
+                    {group.links.map((link) => (
+                      <li key={link.url} className="border-b border-line">
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex items-center justify-between gap-4 py-3.5 text-ink-2 transition-colors hover:text-ink"
+                        >
+                          {link.label}
+                          <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
+                          <span className="sr-only">(opens in a new tab)</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-    );
+      </div>
+    </>
+  );
 }
