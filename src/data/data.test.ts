@@ -64,6 +64,12 @@ describe("projects", () => {
       expect(repo).toMatch(/^[\w.-]+$/);
       expect(rest).toEqual([]);
     });
+
+    it("links to a live version over https when it has one", () => {
+      if (p.liveUrl === undefined) return;
+      expectRealHttpsUrl(p.liveUrl);
+      expect(p.liveUrl).not.toBe(p.repoUrl);
+    });
   });
 });
 

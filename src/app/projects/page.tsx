@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Projects in AI and machine learning, financial data science, distributed systems, embedded software and full-stack web development.",
+    "Projects in AI agents and machine learning, financial data, distributed and local-first systems, embedded software and full-stack web development.",
 };
 
 const repoName = (url: string) => url.replace("https://github.com/", "");
@@ -56,6 +56,26 @@ function ProjectArticle({ project, index, total }: { project: Project; index: nu
               </ul>
             </dd>
           </div>
+          {project.liveUrl && (
+            <div>
+              <dt className="label">Live</dt>
+              <dd className="mt-3">
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group text-sm underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  Open the live app
+                  <ArrowUpRight
+                    aria-hidden
+                    className="ml-1 inline size-4 align-text-bottom text-ink-3 transition-colors group-hover:text-ink"
+                  />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          )}
           <div>
             <dt className="label">Source</dt>
             <dd className="mt-3">
@@ -87,8 +107,8 @@ export default function ProjectsPage() {
     <>
       <PageHeader eyebrow="Work" title="Projects">
         <p>
-          {projects.length} projects across AI and machine learning, financial data, distributed systems and embedded
-          software, plus research and coursework at the end.
+          {projects.length} projects across AI agents and machine learning, financial data, distributed and local-first
+          systems, web and embedded software, plus research and coursework at the end.
         </p>
       </PageHeader>
 
