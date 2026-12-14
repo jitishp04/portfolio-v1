@@ -50,6 +50,7 @@ export const projects = [
     domain: "AI & ML Systems",
     tags: ["Django", "PyTorch", "Hugging Face", "BERT", "Docker", "Kubernetes", "GCP", "SQLite", "GitLab CI/CD"],
     repoUrl: "https://github.com/jitishp04/CyberSafeAI",
+    liveUrl: "https://cybersafeai.site/",
     featured: true,
   },
   {
