@@ -22,4 +22,4 @@ export const profile = {
   },
 } as const;
 
-export const siteUrl = "https://portfolio-v1-rho-drab-21.vercel.app";
+export const siteUrl = "https://jitishpadhya.vercel.app";
