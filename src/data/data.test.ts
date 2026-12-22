@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { experience, formatMonth, type Role } from "./experience";
 import { profile } from "./profile";
-import { archive, projects, type Project } from "./projects";
+import { coursework, projects, type Project } from "./projects";
 import { projectsUsing, skillGroups } from "./skills";
 
 // Exact-case file list: Windows ignores case, Vercel's Linux build does not.
@@ -113,9 +113,13 @@ describe("experience", () => {
   });
 });
 
-describe("archive and profile links", () => {
+describe("coursework and profile links", () => {
+  it("has slugs that clash with no project, as both are anchors on /projects", () => {
+    expect(dupes([...projects, ...coursework].map((x) => x.slug))).toEqual([]);
+  });
+
   it("are real, unique https URLs with labels", () => {
-    const links = archive.flatMap((g) => g.links);
+    const links = coursework.flatMap((g) => g.links);
     links.forEach((l) => {
       expect(clean(l.label)).toBe(true);
       expectRealHttpsUrl(l.url);

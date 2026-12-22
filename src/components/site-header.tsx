@@ -10,7 +10,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 // Experience is a home-page section; on phones the bar has no room for it, and it is one scroll away.
 const nav = [
   { href: "/#experience", label: "Experience", className: "hidden sm:inline" },
-  { href: "/projects", label: "Work" },
+  { href: "/projects", label: "Projects" },
   { href: "/skills", label: "Skills" },
 ];
 
@@ -24,7 +24,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-5 sm:gap-4 sm:px-8">
         <Link href="/" className="group flex items-center gap-3" aria-label={`${profile.name}, home`}>
           <span
             aria-hidden
@@ -35,7 +35,7 @@ export function SiteHeader() {
           <span className="hidden text-sm font-semibold tracking-tight sm:block">{profile.shortName}</span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
+        <nav aria-label="Main" className="flex items-center sm:gap-2">
           {nav.map((item) => {
             const active = pathname === item.href;
             return (
@@ -44,7 +44,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "label rounded-full px-3 py-2 transition-colors hover:text-ink",
+                  "label rounded-full px-2 py-2 transition-colors hover:text-ink sm:px-3",
                   active && "text-ink underline decoration-1 underline-offset-[6px]",
                   item.className,
                 )}
@@ -53,7 +53,7 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          <span aria-hidden className="mx-1 h-4 w-px bg-line-strong" />
+          <span aria-hidden className="mx-1 hidden h-4 w-px bg-line-strong sm:block" />
           {social.map(({ href, label, Icon }) => (
             <a
               key={label}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { archive, projects, type Project } from "@/data/projects";
+import { coursework, projects, type LinkCollection, type Project } from "@/data/projects";
 import { PageHeader } from "@/components/page-header";
-import { ProjectIndexNav } from "@/components/project-index-nav";
+import { ProjectIndexNav, type IndexGroup } from "@/components/project-index-nav";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -100,21 +100,66 @@ function ProjectArticle({ project, index, total }: { project: Project; index: nu
   );
 }
 
-export default function ProjectsPage() {
-  const entries = projects.map(({ slug, title }) => ({ slug, title }));
+const COURSEWORK_TITLE = "Research & coursework";
+const COURSEWORK_ID = "research-and-coursework";
 
+const toEntry = ({ slug, title }: { slug: string; title: string }) => ({ slug, title });
+
+const indexGroups: IndexGroup[] = [
+  { title: "Projects", numbered: true, entries: projects.map(toEntry) },
+  { title: COURSEWORK_TITLE, entries: coursework.map(toEntry) },
+];
+
+function CourseworkGroup({ group }: { group: LinkCollection }) {
+  const titleId = `${group.slug}-title`;
+  return (
+    <section id={group.slug} aria-labelledby={titleId} className="mt-12 grid gap-6 md:grid-cols-12 md:gap-10">
+      <div className="md:col-span-5">
+        <h3 id={titleId} className="text-xl font-semibold tracking-tight">
+          {group.title}
+        </h3>
+        <p className="mt-2 text-ink-2">{group.description}</p>
+      </div>
+      <ul className="border-t border-line md:col-span-7">
+        {group.links.map((link) => (
+          <li key={link.url} className="border-b border-line">
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center justify-between gap-4 py-3.5 text-ink-2 transition-colors hover:text-ink"
+            >
+              {link.label}
+              <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function ProjectsPage() {
   return (
     <>
-      <PageHeader eyebrow="Work" title="Projects">
+      <PageHeader eyebrow="Portfolio" title="Projects">
         <p>
           {projects.length} projects across AI agents and machine learning, financial data, distributed and local-first
-          systems, web and embedded software, plus research and coursework at the end.
+          systems, web and embedded software, plus{" "}
+          <a
+            href={`#${COURSEWORK_ID}`}
+            className="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+          >
+            research and coursework
+          </a>{" "}
+          from my degree.
         </p>
       </PageHeader>
 
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-12">
         <aside className="hidden py-20 lg:col-span-3 lg:block">
-          <ProjectIndexNav entries={entries} />
+          <ProjectIndexNav groups={indexGroups} />
         </aside>
 
         <div className="lg:col-span-9">
@@ -122,35 +167,14 @@ export default function ProjectsPage() {
             <ProjectArticle key={project.slug} project={project} index={i} total={projects.length} />
           ))}
 
-          <section id="archive" aria-labelledby="archive-title" className="py-16 md:py-20">
-            <p className="label">Archive</p>
-            <h2 id="archive-title" className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">
-              Research & coursework
+          <section id={COURSEWORK_ID} aria-labelledby={`${COURSEWORK_ID}-title`} className="py-16 md:py-20">
+            <p className="label">From my degree</p>
+            <h2 id={`${COURSEWORK_ID}-title`} className="mt-5 text-4xl font-semibold tracking-tight md:text-5xl">
+              {COURSEWORK_TITLE}
             </h2>
-            <div className="mt-10 grid gap-10 md:grid-cols-2">
-              {archive.map((group) => (
-                <div key={group.slug}>
-                  <h3 className="font-semibold">{group.title}</h3>
-                  <p className="mt-1 text-sm text-ink-3">{group.description}</p>
-                  <ul className="mt-5 border-t border-line">
-                    {group.links.map((link) => (
-                      <li key={link.url} className="border-b border-line">
-                        <a
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group flex items-center justify-between gap-4 py-3.5 text-ink-2 transition-colors hover:text-ink"
-                        >
-                          {link.label}
-                          <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
-                          <span className="sr-only">(opens in a new tab)</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            {coursework.map((group) => (
+              <CourseworkGroup key={group.slug} group={group} />
+            ))}
           </section>
         </div>
       </div>
