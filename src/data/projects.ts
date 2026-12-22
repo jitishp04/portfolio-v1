@@ -168,11 +168,12 @@ export const projects = [
   },
 ] satisfies Project[];
 
-export const archive = [
+/** Shown after the projects on /projects, as its own group in the index. */
+export const coursework = [
   {
     slug: "research",
-    title: "Reports & research",
-    description: "Thesis and written research from my degree.",
+    title: "Thesis & reports",
+    description: "Written research, including my bachelor thesis.",
     links: [
       {
         label: "Bachelor thesis",
@@ -190,8 +191,8 @@ export const archive = [
   },
   {
     slug: "labs",
-    title: "Labs & coursework",
-    description: "Coding labs and assignments.",
+    title: "Labs & assignments",
+    description: "Hands-on work in machine learning, statistics, embedded systems and software architecture.",
     links: [
       {
         label: "Machine learning labs: regression to CNNs",

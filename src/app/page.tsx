@@ -40,7 +40,7 @@ export default function Home() {
             </p>
             <div className="rise mt-10 flex flex-wrap items-center gap-3" style={stagger(3)}>
               <Link href="/projects" className="btn btn-primary">
-                View selected work
+                View projects
                 <ArrowRight aria-hidden className="size-4" />
               </Link>
               <a href="#contact" className="btn btn-ghost">
@@ -100,15 +100,15 @@ export default function Home() {
 
       <ExperienceSection index="02" />
 
-      {/* Selected work */}
-      <section aria-labelledby="work-title" className="border-t border-line">
+      {/* Selected projects */}
+      <section aria-labelledby="projects-title" className="border-t border-line">
         <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-28">
           <div className="grid gap-6 md:grid-cols-12 md:items-end">
             <SectionLabel index="03" className="md:col-span-3">
-              Selected work
+              Selected projects
             </SectionLabel>
             <div className="flex flex-wrap items-end justify-between gap-6 md:col-span-9">
-              <h2 id="work-title" className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
+              <h2 id="projects-title" className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
                 Software, AI and data systems, built end to end.
               </h2>
               <Link href="/projects" className="btn btn-ghost">
