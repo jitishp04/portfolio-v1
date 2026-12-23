@@ -28,12 +28,12 @@ export const projects = [
   {
     slug: "finterminal",
     title: "FinTerminal",
-    summary: "A market terminal on free data, with an MCP server that lets Claude research it.",
+    summary: "A market terminal for your own investments, built on free data, with an MCP server that lets Claude use it.",
     description:
-      "A Bloomberg-style market terminal built only on free data sources: 24 functions from one command bar for US stocks and ETFs, world indices, FX, crypto, commodities, SEC fundamentals and filings, and US macro and rates. An MCP server gives Claude Code its data as read-only tools, and every weekday Claude writes a watchlist brief whose figures, dates and filing quotes are checked against their sources before it is saved. Answers, briefs and filing search are scored by evals with baselines a change must not fall below.",
-    image: "/finterminal.jpg",
+      "A Bloomberg-style market terminal that runs on your own PC, built only on free data sources. One menu and one search lead to your holdings, a page for every stock, the markets and the US economy, with charts, trend checks, monthly buy zones, DCF valuation, SEC filings, options and live prices, in three layouts, dark or light. An MCP server gives Claude Code its data as seven read-only tools, and every weekday Claude writes a watchlist brief whose figures, dates and filing quotes are checked against their sources before it is saved. Answers, briefs and filing search are scored by evals with baselines a change must not fall below.",
+    image: "/finterminal-stock-page.jpg",
     imageAlt:
-      "FinTerminal's four panels: a thesis-check chart for NVIDIA, index valuations, Apple's financial statements and live crypto prices",
+      "FinTerminal's page for NVIDIA: a one-year price chart with buy zones, a list of stocks on the left, and its trend, valuation and next report on the right",
     domain: "Financial Data & AI Agents",
     tags: ["Next.js", "TypeScript", "MCP", "Claude Code", "Tailwind CSS", "TanStack Query", "Vitest", "GitHub Actions"],
     repoUrl: "https://github.com/jitishp04/FinTerminal",
