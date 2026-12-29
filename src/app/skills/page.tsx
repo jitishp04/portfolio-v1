@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
-import { SkillsExplorer, type SkillUsage } from "@/components/skills-explorer";
+import { SkillsMap } from "@/components/skills-map";
 import { projects } from "@/data/projects";
 import { projectsUsing, skillGroups, spokenLanguages } from "@/data/skills";
 
@@ -11,50 +11,34 @@ export const metadata: Metadata = {
 };
 
 export default function SkillsPage() {
+  const skills = skillGroups.flatMap((group) => group.skills);
   // Computed at build time: the client component only gets the results.
-  const usage: SkillUsage = {};
-  for (const skill of skillGroups.flatMap((g) => g.skills)) {
-    usage[skill] = projectsUsing(skill).map(({ slug, title }) => ({ slug, title }));
-  }
-
-  const tagCounts = new Map<string, number>();
-  for (const tag of projects.flatMap((p) => p.tags)) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  const topTags = [...tagCounts]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
-    .slice(0, 8);
-
-  const skillCount = skillGroups.reduce((n, g) => n + g.skills.length, 0);
+  const usage = Object.fromEntries(
+    skills.map((skill) => [skill, projectsUsing(skill).map(({ slug }) => slug)]).filter(([, slugs]) => slugs.length > 0),
+  );
 
   return (
     <>
-      <PageHeader eyebrow="Toolkit" title="Skills">
-        <p>
-          {skillCount} skills across {skillGroups.length} areas. Every skill with a number was used in a project: pick
-          one to see where.
+      <PageHeader title="Skills" count={skills.length}>
+        <p className="hidden lg:block">
+          Every line runs from a skill to a project that uses it. Point at either end to follow its lines.
         </p>
+        <p className="lg:hidden">The number on a skill is how many projects use it. Tap one to see which.</p>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <SkillsExplorer
-          groups={skillGroups}
-          usage={usage}
-          projects={projects.map(({ slug, title }) => ({ slug, title }))}
-          topTags={topTags}
-        />
+      <div className="wrap pb-24 md:pb-36">
+        <SkillsMap groups={skillGroups} usage={usage} projects={projects.map(({ slug, title }) => ({ slug, title }))} />
 
-        <section aria-labelledby="spoken-title" className="grid gap-6 py-12 md:grid-cols-12">
-          <div className="md:col-span-3">
-            <p className="label">Also</p>
-            <h2 id="spoken-title" className="mt-3 text-xl font-semibold tracking-tight">
-              Spoken languages
-            </h2>
-          </div>
-          <ul className="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line md:col-span-9 lg:col-span-6">
+        <section aria-labelledby="spoken-title" className="relative mt-16 pt-14 md:mt-24 md:pt-20">
+          <span aria-hidden data-reveal="line" className="absolute inset-x-0 top-0 h-px bg-line-strong" />
+          <h2 id="spoken-title" className="text-2xl font-medium tracking-tight md:text-3xl">
+            Spoken languages
+          </h2>
+          <ul className="mt-8 grid gap-8 sm:grid-cols-3">
             {spokenLanguages.map((lang) => (
-              <li key={lang.name} className="bg-surface p-4">
-                <p className="font-semibold tracking-tight">{lang.name}</p>
-                <p className="label mt-1">{lang.level}</p>
+              <li key={lang.name} data-reveal="rise">
+                <p className="display text-[clamp(2.25rem,4.4vw,4.5rem)]">{lang.name}</p>
+                <p className="mt-3 text-lg text-ink-2">{lang.level}</p>
               </li>
             ))}
           </ul>

@@ -35,13 +35,6 @@ async function quiet() {
   });
 }
 
-const corners = [
-  "top-0 left-0 border-t border-l",
-  "top-0 right-0 border-t border-r",
-  "bottom-0 left-0 border-b border-l",
-  "bottom-0 right-0 border-b border-r",
-];
-
 /**
  * A humanoid that looks at the pointer, moved by a network that learns to as you
  * watch. It starts as a plain picture, so it is there at once and for everyone.
@@ -74,7 +67,7 @@ export function HeroVisual() {
       const stage = new Stage(el, top, (net, { yaw, pitch }) => {
         if (!stats.current) return;
         const error = ((Math.sqrt(net.loss / 3) * 180) / Math.PI).toFixed(1);
-        stats.current.textContent = `${PARAMETERS} weights · error ${error}° · yaw ${toDegrees(yaw)}° · pitch ${toDegrees(-pitch)}°`;
+        stats.current.textContent = `${PARAMETERS} weights\nerror ${error}°\nyaw ${toDegrees(yaw)}°\npitch ${toDegrees(-pitch)}°`;
       });
       stop = () => stage.dispose();
       await stage.load("/robot");
@@ -119,27 +112,21 @@ export function HeroVisual() {
   }, [animated]);
 
   return (
-    <figure aria-hidden className="relative mx-auto aspect-square w-full max-w-lg md:max-w-none">
-      {corners.map((c) => (
-        <span key={c} className={`absolute size-4 border-ink ${c}`} />
-      ))}
+    <div aria-hidden className="relative size-full">
       <Image
         src="/robot/large-photo-body.webp"
         alt=""
         fill
         loading="eager"
         fetchPriority="high"
-        sizes="(min-width: 1280px) 31rem, (min-width: 768px) 40vw, (min-width: 560px) 32rem, 92vw"
+        sizes="(min-width: 1280px) 80vh, 40rem"
         className={live ? "invisible" : undefined}
       />
       <div className={live ? undefined : "invisible"}>
         <canvas ref={canvas} className="absolute inset-0 size-full" />
         <canvas ref={overlay} className="absolute inset-0 size-full" />
       </div>
-      <figcaption className="label absolute top-full left-0 pt-4">
-        Fig. 01 · A neural net learning to look at you
-        <span ref={stats} className="mt-2 hidden whitespace-nowrap tabular-nums lg:block" />
-      </figcaption>
-    </figure>
+      <span ref={stats} className="label robot-stats hidden whitespace-pre tabular-nums xl:block" />
+    </div>
   );
 }

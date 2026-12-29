@@ -1,83 +1,80 @@
 import { experience, formatMonth } from "@/data/experience";
-import { SectionLabel } from "@/components/section-label";
-import { cn } from "@/lib/utils";
+import { ResultDots } from "@/components/result-dots";
+import { Words } from "@/components/words";
 
-/** Work history on the home page: dates on the left, what was built and its results on the right. */
-export function ExperienceSection({ index }: { index: string }) {
+/** Work history on the home page: each role's main result as a chart, which stays in view beside what was built. */
+export function ExperienceSection() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="border-t border-line">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 md:py-28">
-        <SectionLabel index={index} className="md:col-span-3">
-          Experience
-        </SectionLabel>
-        <div className="md:col-span-9">
-          <h2 id="experience-title" className="reveal max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">
-            Three industry roles building LLM systems, each with a measured result.
-          </h2>
+    <section id="experience" aria-labelledby="experience-title" className="wrap py-24 md:py-36">
+      <h2 id="experience-title" data-reveal="words" className="display text-[clamp(2.25rem,6.4vw,6.5rem)]">
+        <Words>Experience</Words>
+      </h2>
+      <p data-reveal="rise" className="mt-6 max-w-xl text-xl leading-snug text-ink-2 md:text-2xl">
+        Three industry roles building LLM systems, each with a measured result.
+      </p>
 
-          <ol className="mt-14 border-t border-line">
-            {experience.map((role) => (
-              <li
-                key={role.slug}
-                className="reveal grid gap-6 border-b border-line py-10 lg:grid-cols-9 lg:gap-10 lg:py-12"
-              >
-                <div className="space-y-2 lg:col-span-3">
-                  <p className="label text-ink">
-                    <time dateTime={role.start}>{formatMonth(role.start)}</time>
-                    {" – "}
-                    <time dateTime={role.end}>{formatMonth(role.end)}</time>
+      <ol className="mt-16 md:mt-24">
+        {experience.map((role) => {
+          const [main, ...others] = role.metrics;
+          return (
+            <li
+              key={role.slug}
+              className="relative grid gap-10 py-14 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:py-20"
+            >
+              <span aria-hidden data-reveal="line" className="absolute inset-x-0 top-0 h-px bg-line-strong" />
+              <div className="lg:col-span-6 lg:col-start-7">
+                <h3 data-reveal="words" className="text-4xl font-medium tracking-tight md:text-6xl">
+                  <Words>{role.company}</Words>
+                </h3>
+                <p className="mt-3 text-xl text-ink-2 md:text-2xl">{role.title}</p>
+                <p className="label mt-5">
+                  <time dateTime={role.start}>{formatMonth(role.start)}</time>
+                  {" – "}
+                  <time dateTime={role.end}>{formatMonth(role.end)}</time>
+                  <span className="mt-1 block">
+                    {role.location}. {role.arrangement}.
+                  </span>
+                </p>
+              </div>
+
+              <div className="lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+                <div className="max-w-md lg:sticky lg:top-24 lg:max-w-none">
+                  <p data-reveal="words" className="display text-[clamp(4.5rem,9vw,9rem)] leading-[0.85]">
+                    <Words>{main.value}</Words>
                   </p>
-                  <p className="label">{role.location}</p>
-                  <p className="label">{role.arrangement}</p>
+                  <p className="mt-3 mb-10 max-w-xs text-lg leading-snug text-ink-2">{main.label}</p>
+                  <ResultDots chart={role.chart} />
                 </div>
+              </div>
 
-                <div className="lg:col-span-6">
-                  <h3 id={`${role.slug}-title`} className="text-2xl font-semibold tracking-tight">
-                    {role.company}
-                    <span className="sr-only">, </span>
-                    <span className="mt-1 block text-base font-normal tracking-normal text-ink-2">{role.title}</span>
-                  </h3>
+              <div className="lg:col-span-6 lg:col-start-7">
+                <ul className="space-y-6 text-lg leading-relaxed text-ink-2">
+                  {role.points.map((point) => (
+                    <li key={point} data-reveal="rise">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
 
-                  <ul className="mt-6 space-y-3 leading-relaxed text-ink-2">
-                    {role.points.map((point) => (
-                      <li key={point} className="flex gap-3">
-                        <span aria-hidden className="mt-[0.8em] h-px w-3 shrink-0 bg-line-strong" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
+                {others.map((metric) => (
+                  <p key={metric.value} data-reveal="rise" className="mt-10 flex items-center gap-5">
+                    <span className="display text-5xl md:text-6xl">{metric.value}</span>
+                    <span className="max-w-40 leading-snug text-ink-2">{metric.label}</span>
+                  </p>
+                ))}
 
-                  <dl
-                    className={cn(
-                      "mt-8 grid grid-cols-2 border-t border-l border-line",
-                      // A lone figure keeps the width of one tile, so the frame closes around it.
-                      role.metrics.length === 1 && "w-1/2 grid-cols-1",
-                    )}
-                  >
-                    {role.metrics.map((metric) => (
-                      <div
-                        key={metric.value}
-                        className="flex flex-col-reverse justify-end gap-2 border-r border-b border-line p-4"
-                      >
-                        <dt className="text-xs leading-snug text-ink-3">{metric.label}</dt>
-                        <dd className="text-3xl font-semibold tracking-tight">{metric.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${role.company} stack`}>
-                    {role.stack.map((tool) => (
-                      <li key={tool} className="chip">
-                        {tool}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+                <ul className="mt-10 flex flex-wrap gap-2" aria-label={`${role.company} stack`}>
+                  {role.stack.map((tool) => (
+                    <li key={tool} className="tag">
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

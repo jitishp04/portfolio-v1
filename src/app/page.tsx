@@ -1,198 +1,145 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
+import { projects, type Project } from "@/data/projects";
+import { Cover } from "@/components/cover";
 import { ExperienceSection } from "@/components/experience-section";
-import { HeroVisual } from "@/components/hero-visual";
-import { SectionLabel } from "@/components/section-label";
-import { stagger } from "@/lib/utils";
+import { Hero } from "@/components/hero";
+import { ProjectList } from "@/components/project-list";
+import { SkillBand } from "@/components/skill-band";
+import { SystemMap } from "@/components/system-map";
+import { Words } from "@/components/words";
+import { cn, stagger } from "@/lib/utils";
 
-const contactLinks = [
-  { label: "GitHub", handle: "jitishp04", href: profile.links.github },
-  { label: "LinkedIn", handle: "jitish-rajankumar-padhya", href: profile.links.linkedin },
-];
+const [statement, ...story] = profile.bio;
+const [lead, ...others] = projects.filter((p) => p.featured);
+const rest = projects.filter((p) => !p.featured);
+
+/** Text that lights up word by word as it scrolls past the middle of the window. */
+function Statement({ children }: { children: string }) {
+  const words = children.split(" ");
+  return (
+    <p
+      className="lit max-w-[24ch] text-[clamp(1.75rem,4.3vw,4.5rem)] leading-[1.08] font-medium tracking-tight sm:max-w-[30ch]"
+      style={{ "--n": words.length } as CSSProperties}
+    >
+      {words.map((word, i) => (
+        <span key={i} style={stagger(i)}>
+          {word}{" "}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" aria-labelledby="about-title" className="wrap py-24 md:py-40">
+      <h2 id="about-title" className="sr-only">
+        About {profile.name}
+      </h2>
+      <Statement>{statement}</Statement>
+      <div className="mt-20 grid gap-12 md:mt-32 md:grid-cols-12 md:gap-8">
+        <div data-reveal="open" className="relative aspect-[4/5] overflow-clip md:col-span-5">
+          <Image
+            src="/profile.jpeg"
+            alt={`${profile.name} from behind, looking down a busy street in Stockholm`}
+            fill
+            sizes="(min-width: 768px) 40vw, 92vw"
+            className="parallax object-cover"
+          />
+        </div>
+        <div className="flex flex-col justify-between gap-14 md:col-span-6 md:col-start-7">
+          {story.map((paragraph) => (
+            <p key={paragraph} data-reveal="rise" className="text-lg leading-relaxed text-ink-2 md:text-xl">
+              {paragraph}
+            </p>
+          ))}
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-10">
+            {profile.facts.map((fact) => (
+              <div key={fact.value} className="relative flex flex-col-reverse justify-end gap-3 pt-5">
+                <dt className="max-w-48 leading-snug text-ink-2">{fact.label}</dt>
+                <dd data-reveal="words" className="display text-[clamp(2.75rem,5vw,5rem)]">
+                  <Words>{fact.value}</Words>
+                </dd>
+                <span aria-hidden data-reveal="line" className="absolute inset-x-0 top-0 h-px bg-line-strong" />
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Feature({ project, large, className }: { project: Project; large?: boolean; className?: string }) {
+  const href = `/projects#${project.slug}`;
+  return (
+    <li className={className}>
+      <div data-reveal="open">
+        <Cover
+          project={project}
+          href={href}
+          sizes={large ? "(min-width: 1664px) 96rem, 94vw" : "(min-width: 768px) 48vw, 92vw"}
+        >
+          <SystemMap system={project.system} />
+        </Cover>
+      </div>
+      <div className={cn("mt-6 grid gap-3", large && "md:mt-8 md:grid-cols-12 md:gap-8")}>
+        <h3 className={cn("text-[clamp(2rem,3.6vw,3.75rem)]", large && "md:col-span-6")}>
+          <Link href={href} className="display wide-on-hover">
+            {project.title}
+          </Link>
+        </h3>
+        <div className={cn(large && "md:col-span-6")}>
+          <p className="max-w-xl text-lg leading-snug text-ink-2 md:text-xl">{project.summary}</p>
+          <p className="label mt-3">{project.domain}</p>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function Projects() {
+  return (
+    <section aria-labelledby="projects-title" className="wrap py-24 md:py-36">
+      <h2 id="projects-title" data-reveal="words" className="display text-[clamp(2.25rem,6.4vw,6.5rem)]">
+        <Words>Projects</Words>
+      </h2>
+      <p data-reveal="rise" className="mt-6 max-w-xl text-xl leading-snug text-ink-2 md:text-2xl">
+        Software, AI and data systems, built end to end. Look inside one to see how it works.
+      </p>
+
+      <ul className="mt-14 grid gap-x-8 gap-y-20 md:mt-20 md:grid-cols-2 md:gap-y-28">
+        <Feature project={lead} large className="md:col-span-2" />
+        {others.map((project, i) => (
+          <Feature key={project.slug} project={project} className={i % 2 ? "md:mt-32" : undefined} />
+        ))}
+      </ul>
+
+      <div className="mt-28 md:mt-40">
+        <ProjectList projects={rest} />
+        <div className="border-t border-line-strong pt-10">
+          <Link href="/projects" className="btn btn-primary">
+            All {projects.length} projects
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
-  const featured = projects.filter((p) => p.featured);
-
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="bg-grid pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-5 pt-16 pb-24 sm:px-8 md:grid-cols-12 md:items-center md:pt-20 lg:min-h-[calc(100svh-4rem)] lg:py-16">
-          <div className="md:col-span-7">
-            <p className="label rise flex items-center gap-2">
-              <span aria-hidden className="size-1.5 rounded-full bg-ink" />
-              {profile.role}
-            </p>
-            <h1
-              className="rise mt-6 text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.86] font-black tracking-tighter uppercase"
-              style={stagger(1)}
-            >
-              Hi! I am{" "}
-              <br />
-              <span className="text-outline">{profile.firstName}</span>
-            </h1>
-            <p className="rise mt-8 max-w-xl text-lg leading-relaxed text-ink-2 md:text-xl" style={stagger(2)}>
-              {profile.intro}
-            </p>
-            <div className="rise mt-10 flex flex-wrap items-center gap-3" style={stagger(3)}>
-              <Link href="/projects" className="btn btn-primary">
-                View projects
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-              <a href="#contact" className="btn btn-ghost">
-                Get in touch
-                <ArrowDown aria-hidden className="size-4" />
-              </a>
-            </div>
-            <p className="label rise mt-12 flex items-center gap-2" style={stagger(4)}>
-              <MapPin aria-hidden className="size-3.5" />
-              {profile.location}
-            </p>
-          </div>
-          <div className="rise md:col-span-5" style={stagger(2)}>
-            <HeroVisual />
-          </div>
-        </div>
-      </section>
-
-      {/* About */}
-      <section id="about" aria-labelledby="about-title" className="border-t border-line">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 md:py-28">
-          <SectionLabel index="01" className="md:col-span-3">
-            About
-          </SectionLabel>
-          <div className="reveal grid gap-10 md:col-span-9 lg:grid-cols-9">
-            <div className="relative aspect-[4/5] w-full max-w-72 overflow-hidden rounded-md border border-line bg-surface-2 lg:col-span-3">
-              <Image
-                src="/profile.jpeg"
-                alt={`Portrait of ${profile.name}`}
-                fill
-                sizes="(min-width: 1024px) 18rem, (min-width: 640px) 18rem, 70vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="lg:col-span-6">
-              <h2 id="about-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-                {profile.name}
-              </h2>
-              <p className="label mt-3">{profile.role}</p>
-              <div className="mt-8 space-y-5 text-lg leading-relaxed text-ink-2">
-                {profile.bio.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-              <dl className="mt-12 grid grid-cols-2 border-t border-l border-line sm:grid-cols-4">
-                {profile.facts.map((fact) => (
-                  <div key={fact.value} className="flex flex-col-reverse justify-end gap-2 border-r border-b border-line p-4">
-                    <dt className="text-xs leading-snug text-ink-3">{fact.label}</dt>
-                    <dd className="text-2xl font-semibold tracking-tight">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ExperienceSection index="02" />
-
-      {/* Selected projects */}
-      <section aria-labelledby="projects-title" className="border-t border-line">
-        <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-28">
-          <div className="grid gap-6 md:grid-cols-12 md:items-end">
-            <SectionLabel index="03" className="md:col-span-3">
-              Selected projects
-            </SectionLabel>
-            <div className="flex flex-wrap items-end justify-between gap-6 md:col-span-9">
-              <h2 id="projects-title" className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
-                Software, AI and data systems, built end to end.
-              </h2>
-              <Link href="/projects" className="btn btn-ghost">
-                All projects
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
-          </div>
-
-          <ul className="mt-14 grid gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-3">
-            {featured.map((project, i) => (
-              <li key={project.slug} className="reveal bg-surface">
-                <Link href={`/projects#${project.slug}`} className="group flex h-full flex-col">
-                  <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-surface-2">
-                    <Image
-                      src={project.image}
-                      alt={project.imageAlt}
-                      fill
-                      sizes="(min-width: 768px) 33vw, 100vw"
-                      className="object-cover transition duration-500 md:grayscale md:group-hover:grayscale-0"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="label">
-                      {String(i + 1).padStart(2, "0")} · {project.domain}
-                    </p>
-                    <h3 className="mt-3 flex items-center justify-between gap-3 text-xl font-semibold tracking-tight">
-                      {project.title}
-                      <ArrowUpRight
-                        aria-hidden
-                        className="size-5 shrink-0 text-ink-3 transition-colors group-hover:text-ink"
-                      />
-                    </h3>
-                    <p className="mt-2 text-ink-2">{project.summary}</p>
-                    <ul className="mt-6 flex flex-wrap gap-2" aria-label="Stack">
-                      {project.tags.slice(0, 4).map((tag) => (
-                        <li key={tag} className="chip">
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" aria-labelledby="contact-title" className="border-t border-line">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-12 md:py-28">
-          <SectionLabel index="04" className="md:col-span-3">
-            Contact
-          </SectionLabel>
-          <div className="md:col-span-9">
-            <h2 id="contact-title" className="reveal max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">
-              Hiring for software, AI, ML or data roles? Let&apos;s talk.
-            </h2>
-            <ul className="mt-12 border-t border-line">
-              {contactLinks.map((link) => (
-                <li key={link.label} className="border-b border-line">
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-4 py-5 transition-colors hover:bg-surface-2 md:px-4"
-                  >
-                    <span className="text-xl font-medium tracking-tight md:text-2xl">{link.label}</span>
-                    <span className="flex items-center gap-3">
-                      <span className="label hidden sm:block">{link.handle}</span>
-                      <ArrowUpRight
-                        aria-hidden
-                        className="size-5 text-ink-3 transition-colors group-hover:text-ink"
-                      />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <Hero />
+      <About />
+      <ExperienceSection />
+      <Projects />
+      <SkillBand />
     </>
   );
 }

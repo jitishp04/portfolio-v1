@@ -9,8 +9,10 @@ export type Role = {
   start: string;
   end: string;
   points: string[];
-  /** Headline results, shown as large figures. */
+  /** Headline results, shown as large figures. The chart draws the first. */
   metrics: { value: string; label: string }[];
+  /** The main result as dots, one per hundredth of what was measured, in the order they are drawn. */
+  chart: { count: number; label: string; tone: "bright" | "mid" | "faint" }[];
   stack: string[];
 };
 
@@ -32,6 +34,11 @@ export const experience = [
       { value: "66%", label: "of generated tests caught real regressions" },
       { value: "30%", label: "of those were high severity" },
     ],
+    chart: [
+      { count: 20, label: "Caught a high-severity regression", tone: "bright" },
+      { count: 46, label: "Caught another real regression", tone: "mid" },
+      { count: 34, label: "Caught none", tone: "faint" },
+    ],
     stack: ["Python", "TypeScript", "Java", "Go", "Docker", "AWS Kiro", "GitLab API", "Gerrit API"],
   },
   {
@@ -47,8 +54,12 @@ export const experience = [
       "Conducted action research that verified a 26% increase in internal requirement criteria quality.",
     ],
     metrics: [
-      { value: "100+", label: "engineers with access to the tool" },
       { value: "26%", label: "increase in requirement criteria quality" },
+      { value: "100+", label: "engineers with access to the tool" },
+    ],
+    chart: [
+      { count: 100, label: "Requirement quality before", tone: "mid" },
+      { count: 26, label: "Gained with the tool", tone: "bright" },
     ],
     stack: ["JavaScript", "TypeScript", "Jest", "VS Code Extension API", "Jira", "GitLab CI/CD"],
   },
@@ -64,6 +75,10 @@ export const experience = [
       "Developed a real-time healthcare agentic AI for automated clinical transcription using OpenAI Whisper and LiveKit, architecting a low-latency Python and FastAPI backend.",
     ],
     metrics: [{ value: "80%", label: "less time spent on manual data entry" }],
+    chart: [
+      { count: 20, label: "Manual data entry that is left", tone: "bright" },
+      { count: 80, label: "Time saved", tone: "faint" },
+    ],
     stack: ["Python", "OpenAI Whisper", "LiveKit", "Pytest", "FastAPI", "WebSocket"],
   },
 ] satisfies Role[];
