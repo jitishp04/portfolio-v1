@@ -9,32 +9,37 @@
  * ink-3    metadata and labels, >= 4.5:1 on surface
  * line     hairlines and borders (decorative only)
  */
-:root {
+:root,
+.dark .flip {
   --surface: #f4f4f2;
-  --surface-2: #ebebe8;
+  --surface-2: #e9e9e6;
   --panel: rgb(255 255 255 / 0.7);
   --ink: #141414;
   --ink-2: #4a4a48;
-  --ink-3: #686865;
+  --ink-3: #636360;
   --line: rgb(20 20 20 / 0.12);
-  --line-strong: rgb(20 20 20 / 0.28);
-  --accent: #141414;
-  --accent-ink: #f4f4f2;
+  --line-strong: rgb(20 20 20 / 0.3);
   color-scheme: light;
 }
 
-.dark {
+.dark,
+:root:not(.dark) .flip {
   --surface: #0b0b0b;
   --surface-2: #151515;
   --panel: rgb(255 255 255 / 0.03);
   --ink: #f2f2f0;
   --ink-2: #b4b4b0;
   --ink-3: #8f8f8b;
-  --line: rgb(255 255 255 / 0.1);
-  --line-strong: rgb(255 255 255 / 0.26);
-  --accent: #f2f2f0;
-  --accent-ink: #0b0b0b;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.28);
   color-scheme: dark;
+}
+
+/* The lens: how far a cover is opened up. Registered, so that it can be animated. */
+@property --lens {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
 @theme inline {
@@ -46,10 +51,11 @@
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-lens: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 @layer base {
@@ -65,7 +71,7 @@
 
   body {
     min-height: 100svh;
-    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -89,111 +95,750 @@
 }
 
 @layer components {
-  /* Small uppercase mono label used for eyebrows, metadata and section numbers. */
-  .label {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+  /* The page's column. */
+  .wrap {
+    width: 100%;
+    max-width: max(104rem, 82vw);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3.4vw, 4rem);
   }
 
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.75rem 1.25rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+  /* The big voice: Archivo at its widest and heaviest. */
+  .display {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-variation-settings: "wdth" 125;
+    font-weight: 850;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  /* Display type that stretches to its full width when its link is hovered. */
+  .wide-on-hover {
+    font-variation-settings: "wdth" 100;
     transition:
-      background-color 200ms,
-      color 200ms,
-      border-color 200ms;
+      font-variation-settings 500ms var(--ease-glide),
+      color 300ms;
   }
 
-  .btn-primary {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .btn-primary:hover {
-    background: var(--ink-2);
-  }
-
-  .btn-ghost {
-    border: 1px solid var(--line-strong);
-    color: var(--ink);
-  }
-
-  .btn-ghost:hover {
-    background: var(--surface-2);
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--line);
-    border-radius: 9999px;
-    padding: 0.25rem 0.625rem;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: var(--ink-2);
+  :is(a, button):is(:hover, :focus-visible) .wide-on-hover {
+    font-variation-settings: "wdth" 125;
   }
 
   .text-outline {
-    -webkit-text-stroke: 1.5px var(--ink);
+    -webkit-text-stroke: 1px var(--ink-3);
     color: transparent;
   }
 
-  /* Faint 64px grid behind the page, fading out towards the bottom. */
-  .bg-grid {
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: linear-gradient(to bottom, black, transparent 85%);
-    opacity: 0.5;
+  /* Facts and data: dates, places, counts. */
+  .label {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    letter-spacing: -0.01em;
+    color: var(--ink-3);
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 200ms;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* A button fills from the point where the pointer enters it (--x, --y, set in motion.tsx). */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    overflow: clip;
+    border: 1px solid var(--ink);
+    border-radius: 9999px;
+    padding: 0.75rem 1.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 350ms var(--ease-glide);
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink);
+    clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+    transition: clip-path 600ms var(--ease-glide);
+  }
+
+  .btn:hover::before,
+  .btn-primary::before {
+    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  }
+
+  .btn:hover,
+  .btn-primary {
+    color: var(--surface);
+  }
+
+  .btn-primary:hover {
+    color: var(--ink);
+  }
+
+  .btn-primary:hover::before {
+    clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+  }
+
+  .btn svg {
+    transition: translate 350ms var(--ease-glide);
+  }
+
+  .btn:hover svg {
+    translate: var(--nudge, 0.25rem 0);
+  }
+
+  /* A label that rolls over to a copy of itself when its link is hovered. */
+  .roll {
+    display: inline-block;
+    height: 1.25rem;
+    overflow: clip;
+  }
+
+  .roll > span {
+    display: block;
+    transition: transform 500ms var(--ease-glide);
+  }
+
+  .roll > span::after {
+    content: attr(data-text) / "";
+    display: block;
+  }
+
+  :is(a, button):hover .roll > span {
+    transform: translateY(-50%);
+  }
+
+  .skill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 9999px;
+    padding: 0.5rem 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    background: var(--surface-2);
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
   }
 }
 
+/* ---------- The poster: a robot in front of a word as wide as the page ---------- */
+
 /*
- * Entrance and scroll reveals. CSS only, and only when the visitor has not
- * asked for reduced motion. Browsers without scroll-driven animations show
- * the content straight away.
+ * The letters behind the robot are traced over it. The tracing is cut out with
+ * the robot's own picture, so both use the same numbers for where it stands.
  */
+.poster {
+  position: relative;
+  container-type: inline-size;
+  height: var(--stage);
+}
+
+.poster-robot {
+  position: absolute;
+  bottom: 0;
+  left: var(--robot-x);
+  width: var(--robot);
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.poster-word {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--word-y);
+}
+
+.poster-trace {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.1cqi, 1.75px) #fff;
+  mix-blend-mode: difference;
+  mask: url("/robot/large-photo-body.webp") calc(var(--robot-x) - var(--robot) / 2) 100% / var(--robot) no-repeat;
+}
+
+.poster-size {
+  margin-left: -0.025em;
+  line-height: 0.74;
+}
+
+/* On phones the robot stands above the text, its shoulders in front of the name. */
+.hero {
+  --robot: min(108cqi, 40rem);
+  --robot-x: 54cqi;
+  --stage: calc(min(100vw, 37rem) + 4rem);
+  --word-y: calc(var(--stage) - var(--robot) * 0.62);
+}
+
+.hero .poster-lead {
+  font-size: clamp(1.375rem, 4.2cqi, 4.25rem);
+  margin-bottom: 0.35em;
+}
+
+.hero .poster-size {
+  font-size: 23.7cqi;
+}
+
+.hero-foot {
+  padding-block: 2rem 4rem;
+}
+
+@media (min-width: 80rem) {
+  .hero .poster-lead {
+    margin-bottom: 0.12em;
+  }
+
+  /* The name moves up in low windows, to leave room for the text below it. */
+  .hero {
+    --stage: clamp(36rem, 100svh - 4rem, 84rem);
+    --robot: min(var(--stage) * 0.9, 55cqi);
+    --robot-x: 61cqi;
+    --word-y: min(var(--stage) * 0.29, var(--stage) - 22cqi - 15rem);
+  }
+
+  /* The text stands beside the robot, under the name. */
+  .hero-foot {
+    position: absolute;
+    bottom: 0;
+    width: clamp(23rem, 31vw, 28rem);
+    padding-block: 0 2.5rem;
+  }
+
+  .robot-stats {
+    position: absolute;
+    right: calc(var(--robot) / 2 + var(--robot-x) - 100cqi);
+    bottom: 2.5rem;
+    text-align: right;
+  }
+}
+
+.closing {
+  --stage: clamp(22rem, 46vw, 48rem);
+  --robot: calc(var(--stage) * 0.98);
+  --robot-x: 70cqi;
+  --word-y: calc(var(--stage) * 0.4);
+}
+
+.closing .poster-size {
+  margin-left: -0.06em;
+  font-size: 13.1cqi;
+}
+
+/* ---------- The lens: a cover opens up to show how the project is built ---------- */
+
+.cover {
+  --lens: 0px;
+  position: relative;
+  container-type: inline-size;
+  overflow: clip;
+  border-radius: 0.75rem;
+  background: var(--surface-2);
+  transition: --lens 500ms var(--ease-glide);
+}
+
+.cover-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  transition: aspect-ratio 700ms var(--ease-lens);
+}
+
+.cover[data-peek] {
+  --lens: clamp(5rem, 11vw, 10rem);
+}
+
+.cover[data-open] {
+  --lens: 130vmax;
+  transition: --lens 1100ms var(--ease-lens);
+}
+
+.cover-inside {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0b radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px) 0 0 / 24px 24px;
+  color: #f2f2f0;
+  clip-path: circle(var(--lens) at var(--x, 50%) var(--y, 50%));
+}
+
+.cover-rim {
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  width: calc(var(--lens) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.cover:not([data-peek], [data-open]) .cover-rim {
+  opacity: 0;
+}
+
+/* From what goes in to what comes out: left to right, or downwards where it is narrow. */
+.system {
+  display: flex;
+  height: 100%;
+  padding: 4cqi 4cqi 5cqi;
+}
+
+.system-stage {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.system-stage > li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-height: 0;
+}
+
+.system-part {
+  width: 100%;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  border-radius: 0.5rem;
+  background: #0b0b0b;
+  padding: clamp(0.4rem, 1.3cqi, 1rem) clamp(0.45rem, 1.4cqi, 1.1rem);
+  font-size: clamp(0.75rem, 1.85cqi, 1.5rem);
+  line-height: 1.2;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.system-part small {
+  display: block;
+  margin-top: 0.35em;
+  font-size: max(0.6875rem, 0.74em);
+  line-height: 1.3;
+  font-weight: 400;
+  color: #b4b4b0;
+}
+
+.system-wires {
+  flex: 0 0 5cqi;
+  position: relative;
+}
+
+.system-wires svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.system-wires path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  vector-effect: non-scaling-stroke;
+}
+
+/* A signal running along each wire. */
+.system-wires .signal {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 0.16 2;
+  stroke-dashoffset: 0.16;
+}
+
+.system-wires .down {
+  display: none;
+}
+
+@container (max-width: 34rem) {
+  .cover[data-open] .cover-screen,
+  .cover-screen[data-open] {
+    aspect-ratio: 4 / 5;
+  }
+
+  .system,
+  .system-stage {
+    flex-direction: column;
+  }
+
+  .system {
+    padding: 1rem 1rem 3.75rem;
+  }
+
+  .system-stage {
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+
+  .system-wires {
+    flex-basis: 1.25rem;
+  }
+
+  .system-wires .across {
+    display: none;
+  }
+
+  .system-wires .down {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .cover-screen,
+  .btn::before,
+  .roll > span {
+    transition: none !important;
+  }
+}
+
+/* ---------- Results as dots ---------- */
+
+.dots {
+  display: flex;
+  aspect-ratio: 13 / 10;
+  width: 100%;
+}
+
+/* Tens stand upright. Up to thirteen fit, so 126 is wider than 100. */
+.dots > span {
+  display: grid;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  width: calc(100% / 13);
+}
+
+.dots i {
+  place-self: center;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.dots .mid,
+.dot.mid {
+  background: color-mix(in srgb, var(--ink) 45%, var(--surface));
+}
+
+.dot.bright {
+  background: var(--ink);
+}
+
+.dots .faint,
+.dot.faint {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+/* ---------- Motion ---------- */
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(1.25rem);
   }
 }
 
-/* Headlines are the largest paint: never start them fully hidden. */
-@keyframes rise-title {
+@keyframes fade {
   from {
-    opacity: 0.15;
-    transform: translateY(12px);
+    opacity: 0;
   }
 }
 
+@keyframes climb {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes open {
+  from {
+    clip-path: circle(10% at 50% 50%);
+  }
+  to {
+    clip-path: circle(72% at 50% 50%);
+  }
+}
+
+@keyframes settle {
+  from {
+    scale: 1.25;
+  }
+}
+
+@keyframes signal {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* Letters and words climb out of a slot. The slot leaves room for descenders. */
+.slot {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.06em 0.05em 0.16em;
+  margin: -0.06em -0.05em -0.16em;
+}
+
+.slot > span {
+  display: inline-block;
+}
+
+/*
+ * Everything that moves lives in here: with reduced motion the page is simply
+ * there. The .js class is set in <head>, so without scripts nothing stays hidden
+ * (see motion.tsx, which marks what has come into view with data-in).
+ */
 @media (prefers-reduced-motion: no-preference) {
   .rise {
-    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
+    animation: rise 1s var(--ease-glide) both;
+    animation-delay: calc(var(--i, 0) * 80ms + var(--wait, 0ms));
   }
 
-  h1.rise {
-    animation-name: rise-title;
+  .fade {
+    animation: fade 1.2s ease-out both;
+    animation-delay: calc(var(--i, 0) * 80ms + var(--wait, 0ms));
   }
 
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
+  .climb .slot > span {
+    animation: climb 1.1s var(--ease-glide) both;
+    animation-delay: calc(var(--i, 0) * 60ms + var(--wait, 0ms));
+  }
+
+  /*
+   * Phones move whole elements only. Every word or mask that moves by itself
+   * costs them frames, and together they halve the frame rate while scrolling.
+   */
+  .js :is([data-reveal="rise"], [data-reveal="words"], [data-reveal="open"], [data-reveal="dots"]) {
+    transition:
+      opacity 700ms var(--ease-glide),
+      transform 700ms var(--ease-glide);
+  }
+
+  .js :is([data-reveal="rise"], [data-reveal="words"], [data-reveal="open"], [data-reveal="dots"]):not([data-in]) {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  /* With more room, and more power: words climb one by one and pictures open through the lens. */
+  @media (min-width: 64rem) {
+    .js [data-reveal="rise"] {
+      transition-duration: 1s;
+      transition-delay: calc(var(--i, 0) * 80ms);
+    }
+
+    .js [data-reveal="rise"]:not([data-in]) {
+      transform: translateY(2.5rem);
+    }
+
+    .js :is([data-reveal="words"], [data-reveal="open"], [data-reveal="dots"]) {
+      transition: none;
+    }
+
+    .js :is([data-reveal="words"], [data-reveal="dots"]):not([data-in]) {
+      opacity: 1;
+      transform: none;
+    }
+
+    .js [data-reveal="open"]:not([data-in]) {
+      transform: none;
+    }
+
+    .js [data-reveal="words"] .slot > span {
+      transition: transform 1.1s var(--ease-glide);
+      transition-delay: calc(var(--i, 0) * 45ms);
+    }
+
+    .js [data-reveal="words"]:not([data-in]) .slot > span {
+      transform: translateY(110%);
+    }
+
+    .js [data-reveal="line"] {
+      transform-origin: left;
+      transition: transform 1.4s var(--ease-lens);
+    }
+
+    .js [data-reveal="line"]:not([data-in]) {
+      transform: scaleX(0);
+    }
+
+    .js [data-reveal="dots"] > span {
+      transform-origin: bottom;
+      transition: transform 900ms var(--ease-glide);
+      transition-delay: calc(var(--i) * 55ms);
+    }
+
+    .js [data-reveal="dots"]:not([data-in]) > span {
+      transform: scaleY(0);
+    }
+
+    .js [data-reveal="open"][data-in] {
+      animation: open 1.4s var(--ease-lens);
+    }
+
+    .js [data-reveal="open"][data-in] img {
+      animation: settle 1.8s var(--ease-glide);
     }
   }
+
+  .cover:is([data-peek], [data-open]) .signal {
+    animation: signal 1.8s linear infinite;
+  }
+
+  /* Tied to the scroll itself. Browsers without scroll timelines show the end state. */
+  @supports (animation-timeline: view()) {
+    /* A statement that lights up as it is read. */
+    .lit {
+      animation: lit linear both;
+      animation-timeline: view();
+      animation-range: cover 5% cover 40%;
+    }
+
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+
+    @media (min-width: 64rem) {
+      .progress {
+        animation: grow linear both;
+        animation-timeline: scroll(root);
+      }
+
+      /* Here it lights up word by word. */
+      .lit {
+        animation: none;
+        view-timeline: --lit block;
+      }
+
+      .lit span {
+        animation: lit linear both;
+        animation-timeline: --lit;
+        animation-range: cover calc(18% + var(--i) / var(--n) * 34%) cover calc(24% + var(--i) / var(--n) * 34%);
+      }
+
+      /* The word slides behind the robot as the page moves on. */
+      .poster-word {
+        animation: pass linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+
+      .flip .poster-word {
+        animation-name: arrive;
+        animation-timeline: view();
+        animation-range: cover 0% cover 60%;
+      }
+
+      .parallax {
+        animation: parallax linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pass {
+  to {
+    transform: translateX(-7%);
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(7%);
+  }
+}
+
+@keyframes lit {
+  from {
+    opacity: 0.22;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+@keyframes parallax {
+  from {
+    transform: translateY(-6%) scale(1.14);
+  }
+  to {
+    transform: translateY(6%) scale(1.14);
+  }
+}
+
+/* ---------- Going from page to page, and from theme to theme ---------- */
+
+/* The new page opens like the lens, from where the visitor clicked (see page-lens.tsx). */
+.site-header {
+  view-transition-name: site-header;
+}
+
+/* A theme change opens over the whole page, header included. */
+.switching .site-header {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  z-index: 1;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation: none;
+  mix-blend-mode: normal;
 }

@@ -157,7 +157,9 @@ export class Stage {
       const follow = point.radius <= 0 ? 1 : 1 - Math.exp(-delta * (i === 0 ? 14 : 34));
       point.x += (lead.x - point.x) * follow;
       point.y += (lead.y - point.y) * follow;
-      point.radius = RADIUS * (1 - (i / TRAIL) ** 1.5) * (1 + 0.035 * Math.sin(time * 2.3 + i * 0.7)) * Math.max(0, grown);
+      const radius = RADIUS * (1 - (i / TRAIL) ** 1.5) * (1 + 0.035 * Math.sin(time * 2.3 + i * 0.7)) * Math.max(0, grown);
+      // Closes towards the sides and the top, where the canvas would cut it off.
+      point.radius = Math.max(0, Math.min(radius, point.x, 1 - point.x, point.y));
     });
   }
 

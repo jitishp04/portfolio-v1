@@ -51,6 +51,23 @@ describe("projects", () => {
       expect(publicFiles.has(p.image), `${p.image} missing`).toBe(true);
     });
 
+    it("has a map of how it is built that fits its cover", () => {
+      expect(p.system.length).toBeGreaterThanOrEqual(3);
+      expect(p.system.length).toBeLessThanOrEqual(5);
+      for (const stage of p.system) {
+        expect(stage.length).toBeGreaterThan(0);
+        expect(stage.length).toBeLessThanOrEqual(3);
+        for (const { label, note } of stage) {
+          expect(clean(label), label).toBe(true);
+          expect(label.length, label).toBeLessThanOrEqual(20);
+          if (note === undefined) continue;
+          expect(clean(note), note).toBe(true);
+          expect(note.length, note).toBeLessThanOrEqual(26);
+        }
+      }
+      expect(dupes(p.system.flat().map((part) => norm(part.label)))).toEqual([]);
+    });
+
     it("lists each tag once", () => {
       expect(p.tags.every(clean)).toBe(true);
       expect(dupes(p.tags.map(norm))).toEqual([]);
@@ -105,6 +122,15 @@ describe("experience", () => {
       expect(r.stack.every(clean)).toBe(true);
       expect(dupes(r.stack.map(norm))).toEqual([]);
     });
+  });
+
+  it("draws the figures it states", () => {
+    const [rnd, research, bosleo] = experience.map((r) => r.chart.map((part) => part.count));
+    expect(rnd[0] + rnd[1]).toBe(parseInt(experience[0].metrics[0].value)); // 66% caught regressions
+    expect(rnd[0]).toBe(Math.round((66 * parseInt(experience[0].metrics[1].value)) / 100)); // 30% of those were severe
+    expect(rnd.reduce((a, b) => a + b)).toBe(100);
+    expect(research).toEqual([100, parseInt(experience[1].metrics[0].value)]); // 26% on top of what there was
+    expect(bosleo).toEqual([100 - parseInt(experience[2].metrics[0].value), 80]); // 80% less time
   });
 
   it("formats months as three-letter names", () => {

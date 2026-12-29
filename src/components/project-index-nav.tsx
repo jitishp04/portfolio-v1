@@ -82,12 +82,12 @@ export function ProjectIndexNav({ groups }: { groups: IndexGroup[] }) {
         const read = Math.min(Math.max(activeIndex + 1 - before, 0), group.entries.length);
         return (
           <div key={group.title}>
-            <p className="label">{group.title}</p>
+            <p className="text-sm font-medium">{group.title}</p>
             <div className="relative mt-4 pl-5">
               <span aria-hidden className="absolute top-0 bottom-0 left-0 w-px bg-line" />
               <span
                 aria-hidden
-                className="absolute top-0 left-0 w-px bg-ink transition-[height] duration-500 ease-out"
+                className="absolute top-0 left-0 w-0.5 bg-ink transition-[height] duration-700 ease-glide"
                 style={{ height: `${(read / group.entries.length) * 100}%` }}
               />
               <ol aria-label={group.title}>
@@ -100,8 +100,8 @@ export function ProjectIndexNav({ groups }: { groups: IndexGroup[] }) {
                         onClick={() => setActive(entry.slug)}
                         aria-current={isActive ? "location" : undefined}
                         className={cn(
-                          "flex items-baseline gap-3 py-1.5 text-sm transition-colors hover:text-ink",
-                          isActive ? "text-ink" : "text-ink-3",
+                          "flex items-baseline gap-3 py-1.5 text-[0.9375rem] transition duration-500 ease-glide hover:text-ink",
+                          isActive ? "translate-x-1.5 text-ink" : "text-ink-3",
                         )}
                       >
                         {group.numbered && (
