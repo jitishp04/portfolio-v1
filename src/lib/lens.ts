@@ -27,3 +27,30 @@ export function lensFrames(left = 0, top = 0): Keyframe[] {
 }
 
 export const lensTiming: KeyframeAnimationOptions = { duration: 900, easing: EASING };
+
+/** Ends the opening of a page or theme, if there is one. */
+function finishOpening() {
+  for (const animation of document.getAnimations()) {
+    const { effect } = animation;
+    if (effect instanceof KeyframeEffect && effect.pseudoElement?.startsWith("::view-transition")) animation.finish();
+  }
+}
+
+/**
+ * A click never has to wait for a page to open. While it opens the browser shows
+ * pictures of it, and clicks fall through to the empty body: those are passed on.
+ */
+export function clickThrough(event: MouseEvent) {
+  // The second click of a double click was meant for the page before.
+  if (!event.isTrusted || event.detail > 1) return;
+  finishOpening();
+  if (event.target !== document.body && event.target !== document.documentElement) return;
+  let frames = 30;
+  const retry = () => {
+    finishOpening();
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("a, button");
+    if (target) target.dispatchEvent(new MouseEvent("click", event));
+    else if (--frames) requestAnimationFrame(retry);
+  };
+  retry();
+}

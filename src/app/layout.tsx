@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Pointer } from "@/components/motion";
 import { SiteHeader } from "@/components/site-header";
 import { profile, siteUrl } from "@/data/profile";
 import { motionInitScript } from "@/lib/motion-script";
@@ -72,6 +73,7 @@ export default function RootLayout({
         </a>
         <SiteHeader />
         {children}
+        <Pointer />
       </body>
     </html>
   );
