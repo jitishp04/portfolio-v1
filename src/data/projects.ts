@@ -108,13 +108,13 @@ export const projects = [
   {
     slug: "portfolio",
     title: "Portfolio Website",
-    summary: "This site: a fast, accessible Next.js portfolio with a live WebGL hero, deployed on Vercel.",
+    summary: "This site: a fast, accessible Next.js portfolio with a humanoid hero driven by a live neural network.",
     description:
-      "The site you are reading, rebuilt to be fast and easy to scan. Every page is statically generated with Next.js, styled with Tailwind CSS in a dark-first monochrome theme, and the home page opens on a three.js scene that loads only on larger screens and pauses off screen or when reduced motion is requested. Content lives in typed data files checked by Vitest, every pull request runs lint, type checks, tests and a production build in GitHub Actions, and merges to main deploy automatically on Vercel behind strict security headers.",
-    image: "/portfolio.png",
-    imageAlt: "The portfolio's dark home page, with the headline Hi! I am Jitish beside a 3D wireframe shape",
+      "The site you are reading, rebuilt to be fast and easy to scan. Every page is statically generated with Next.js, styled with Tailwind CSS in a dark-first monochrome theme, and the home page opens on a photorealistic humanoid robot. It is path-traced in Blender from Python scripts at 75 head poses, and a WebGL shader written from scratch reprojects and blends those pictures into any pose in between. A small neural network, also written from scratch, trains in the browser to solve the inverse kinematics that turn the head towards the cursor, and moving the cursor over the robot opens it up like an X-ray to show the network at work. It runs on phones too, pauses off screen, and falls back to a plain picture without WebGL or when reduced motion is requested. Content lives in typed data files checked by Vitest, every pull request runs lint, type checks, tests and a production build in GitHub Actions, and merges to main deploy automatically on Vercel behind strict security headers.",
+    image: "/portfolio-jp01.jpg",
+    imageAlt: "The portfolio's dark home page, with the headline Hi! I am Jitish beside a photorealistic humanoid robot with a black visor, opened up like an X-ray to show a neural network in its head",
     domain: "Web & Frontend",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Three.js", "Vitest", "GitHub Actions", "Vercel", "Claude Code"],
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "WebGL", "Vitest", "GitHub Actions", "Vercel", "Claude Code"],
     repoUrl: "https://github.com/jitishp04/portfolio-v1",
   },
   {

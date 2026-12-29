@@ -46,7 +46,7 @@ export const skillGroups = [
       "Next.js",
       "Vue.js",
       "Tailwind CSS",
-      "Three.js",
+      "WebGL",
       "Node.js",
       "Express.js",
       "Django",
