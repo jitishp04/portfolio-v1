@@ -11,6 +11,7 @@ import { ProjectList } from "@/components/project-list";
 import { SkillBand } from "@/components/skill-band";
 import { SystemMap } from "@/components/system-map";
 import { Words } from "@/components/words";
+import { structuredData, toScriptJson } from "@/lib/structured-data";
 import { cn, stagger } from "@/lib/utils";
 
 const [statement, ...story] = profile.bio;
@@ -135,6 +136,7 @@ function Projects() {
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(structuredData) }} />
       <Hero />
       <About />
       <ExperienceSection />

@@ -38,6 +38,10 @@ With reduced motion nothing moves by itself, and without JavaScript everything i
 
 `src/app/opengraph-image.jpg` is the link preview, a picture of the hero. Take a new one (1200×630) when the introduction changes.
 
+## Search engines
+
+`src/app/layout.tsx` sets each page's title, address and link preview, and holds the tag that verifies the site in [Google Search Console](https://search.google.com/search-console). `src/lib/structured-data.ts` tells search engines who the site is about, from `profile.ts`. If the site moves to a new address, change `siteUrl` in `profile.ts` and add the new address in Search Console, which gives a new tag.
+
 ## The robot
 
 It is modelled and path-traced in Blender by the scripts in `tools/robot`, once as a photo and once as an X-ray, for 75 head poses. In the browser:

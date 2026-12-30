@@ -23,28 +23,20 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
-const description = `${profile.name}: ${profile.intro}`;
-
+// Link previews take their title and description from each page. "./" is the address of the page itself.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: `${profile.name} | ${profile.role}`,
     template: `%s | ${profile.shortName}`,
   },
-  description,
-  authors: [{ name: profile.name, url: profile.links.github }],
-  openGraph: {
-    type: "website",
-    siteName: profile.name,
-    title: `${profile.name} | ${profile.role}`,
-    description,
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${profile.name} | ${profile.role}`,
-    description,
-  },
+  description: `${profile.name}: ${profile.intro}`,
+  authors: [{ name: profile.name, url: siteUrl }],
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: profile.name, url: "./" },
+  twitter: { card: "summary_large_image" },
+  // Proves to Google Search Console who owns the site: it has to stay.
+  verification: { google: "qe3kzpsJ5j4t-SGnaox-rgt9t1YyPqXd8FDSyFhBYyo" },
 };
 
 export const viewport: Viewport = {
